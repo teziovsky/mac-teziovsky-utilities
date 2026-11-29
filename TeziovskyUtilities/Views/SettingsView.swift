@@ -159,18 +159,18 @@ private struct LocalPhotosSettingsTab: View {
 
     var body: some View {
         Form {
-            Section("Supported files") {
+            Section {
                 FileExtensionTagsInput(extensions: $extensions)
+                Button("Restore Defaults") {
+                    extensions = FileDateRepairExtensions.defaults.joined(separator: ", ")
+                }
+            } header: {
+                Text("Supported files")
+            } footer: {
                 Text(
                     "Only matching files are scanned. Enter extensions without a leading dot; "
                         + "type a comma or semicolon to add each extension."
                 )
-                .font(AlbumListRowStyle.detailFont)
-                .foregroundStyle(.secondary)
-
-                Button("Restore Defaults") {
-                    extensions = FileDateRepairExtensions.defaults.joined(separator: ", ")
-                }
             }
 
             Section("Date repair") {
@@ -199,11 +199,8 @@ private struct LocalPhotosSettingsTab: View {
                     }
                 }
                 .disabled(!convertLegacyVideos)
-
             } header: {
-
                 Text("Media conversion")
-
             } footer: {
                 Text(
                     "HEIC images are converted to JPEG at maximum quality. Legacy or unsupported "
@@ -425,11 +422,8 @@ private struct DroneSettingsTab: View {
                 }
                 .pickerStyle(.menu)
                 .help("Container extension for HandBrake outputs.")
-
             } header: {
-
                 Text("Compressed files")
-
             } footer: {
                 Text("Defaults: _COMPRESSED, mp4")
             }
@@ -441,11 +435,8 @@ private struct DroneSettingsTab: View {
                 TextField("Horizontal subfolder", text: $horizontalDirectoryName)
                 Toggle("Keep raw/ after finalize", isOn: $keepRawAfterFinalize)
                 Toggle("Preserve vertical/horizontal after flatten", isOn: $preserveOrientationOnFlatten)
-
             } header: {
-
                 Text("Project folders")
-
             } footer: {
                 Text("Defaults: raw, export, vertical, horizontal")
             }
@@ -493,11 +484,8 @@ private struct PhotosSettingsTab: View {
                     .help("When off, the unmodified original is exported even if the photo was edited.")
                 Toggle("Include Live Photo videos and RAW originals", isOn: $exportCompanionFiles)
                     .help("Saved next to the photo with the same name, e.g. IMG_0001.HEIC + IMG_0001.MOV.")
-
             } header: {
-
                 Text("Exported files")
-
             } footer: {
                 Text(
                     "Files are written exactly as stored in Photos; only Finder Created and Modified "
@@ -508,21 +496,15 @@ private struct PhotosSettingsTab: View {
             Section {
                 TextField("Excluded album suffix", text: $excludedSuffix)
                     .help("Albums whose names end with this suffix are hidden from the list.")
-                Text("Default: _zgrane")
-                    .font(AlbumListRowStyle.detailFont)
-                    .foregroundStyle(.secondary)
                 TextField("Folder for done albums", text: $doneAlbumsFolderName)
                     .help("New albums with the suffix are created inside this Photos folder.")
-
             } header: {
-
                 Text("Album list")
-
             } footer: {
                 Text(
-                    "New done albums are created in this folder; it is created if missing. "
-                        + "Existing albums are not moved. Leave blank to keep new albums at the top level. "
-                        + "Default: _zgrane"
+                    "Albums ending with the suffix are hidden from the list. New done albums are created "
+                        + "in the folder, which is created if missing; existing albums are not moved. Leave "
+                        + "the folder blank to keep new albums at the top level. Default for both: _zgrane"
                 )
             }
 

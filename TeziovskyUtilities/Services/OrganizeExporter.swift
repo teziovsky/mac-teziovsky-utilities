@@ -16,8 +16,9 @@ final class OrganizeExporter {
     private(set) var exportDirectory: URL?
     private(set) var startedAt: Date?
 
-    @ObservationIgnored
-    private var exportTask: Task<Void, Never>?
+    /// A cancelled run keeps exporting its current item (a file write can't be interrupted);
+    /// the next run waits for it, so two runs never export or move the same asset at once.
+    private let runs = SequentialRuns()
     @ObservationIgnored
     private var onFinished: (@MainActor () async -> Void)?
     /// Identifies the current run. A cancelled run keeps finishing its in-flight item in the
@@ -74,8 +75,8 @@ final class OrganizeExporter {
             exportDirectory: exportDirectory,
             photosService: photosService
         )
-        exportTask = Task {
-            await runOrganize(items: items, assetsByID: assetsByID, request: request, runID: runID)
+        runs.start {
+            await self.runOrganize(items: items, assetsByID: assetsByID, request: request, runID: runID)
             sleepAssertion.release()
         }
     }
@@ -87,9 +88,21 @@ final class OrganizeExporter {
     }
     #endif
 
+    /// A cancelled run hasn't finished its current item yet.
+    var isStopping: Bool { runs.isStopping }
+
+    /// What the exporter is doing, phrased for a banner; nil when idle.
+    var busyReason: String? {
+        if !isRunning, isStopping {
+            return "Organize is stopping after the item it is exporting. Wait a moment."
+        }
+        guard isRunning else { return nil }
+        let album = sourceAlbumName.map { "“\($0)”" } ?? "the album"
+        return "Organizing \(album) is in progress. Use Cancel in the progress window, or wait until it finishes."
+    }
+
     func cancel() {
-        exportTask?.cancel()
-        exportTask = nil
+        runs.cancel()
         if isRunning, let current = progress {
             progress = finished(current, cancelled: true)
         }
@@ -159,7 +172,6 @@ final class OrganizeExporter {
         }
         if self.runID == runID {
             isRunning = false
-            exportTask = nil
             self.runID = nil
         }
         let finishedHandler = ownsState ? onFinished : nil
@@ -239,7 +251,6 @@ final class OrganizeExporter {
             wasCancelled: false
         )
         isRunning = false
-        exportTask = nil
         onFinished = nil
         runID = nil
     }

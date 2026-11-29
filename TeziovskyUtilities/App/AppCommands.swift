@@ -95,9 +95,7 @@ extension AppState {
         case .home:
             return nil
         case .photos:
-            guard organizeExporter.isRunning else { return nil }
-            let album = organizeExporter.sourceAlbumName.map { "“\($0)”" } ?? "the album"
-            return "Organizing \(album) is in progress. Use Cancel in the progress window, or wait until it finishes."
+            return organizeExporter.busyReason
         case .localPhotos:
             guard let activity = localPhotosService.activityTitle else { return nil }
             return "\(activity) is in progress. Use Cancel, or wait until it finishes."

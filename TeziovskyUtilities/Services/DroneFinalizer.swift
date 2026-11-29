@@ -381,15 +381,25 @@ final class DroneFinalizer: ObservableObject {
 
         run { [self] in
             var issues: [OrganizeFailure] = []
+            var failedOps: [ReversibleOp] = []
             for op in record.ops.reversed() {
                 do {
-                    try reverse(op)
+                    try await reverse(op)
                 } catch {
+                    failedOps.insert(op, at: 0)
                     issues.append(OrganizeFailure(filename: "", message: "Could not undo: \(error.localizedDescription)"))
                 }
             }
             failures = issues
             undoStack.removeLast()
+            guard failedOps.isEmpty else {
+                // Half reverted: stay on this step and keep what failed undoable, so the step
+                // isn't re-run on a mixed project and its backups aren't thrown away.
+                undoStack.append(StepRecord(step: record.step, ops: failedOps))
+                canUndo = true
+                statusMessage = "Could not fully revert \(record.step.shortTitle). Fix the problem, then undo again."
+                return
+            }
             canUndo = !undoStack.isEmpty
             statusMessage = "Reverted \(record.step.shortTitle)."
             step = record.step
@@ -397,14 +407,12 @@ final class DroneFinalizer: ObservableObject {
         }
     }
 
-    private func reverse(_ op: ReversibleOp) throws {
+    private func reverse(_ op: ReversibleOp) async throws {
         let fileManager = FileManager.default
         switch op {
         case let .restoreFile(target, backup):
-            if fileManager.fileExists(atPath: target.path) {
-                try fileManager.removeItem(at: target)
-            }
-            try fileManager.moveItem(at: backup, to: target)
+            // The backup stays until the step's backups are cleaned up.
+            try await FileReplacement.replace(target, withCopyOf: backup)
         case let .restoreDates(url, creation, modification):
             var attributes: [FileAttributeKey: Any] = [:]
             if let creation { attributes[.creationDate] = creation }

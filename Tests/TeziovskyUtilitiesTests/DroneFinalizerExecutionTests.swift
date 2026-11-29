@@ -101,6 +101,60 @@ final class DroneFinalizerExecutionTests: XCTestCase {
         XCTAssertEqual(try trashedNames(), ["clip.mov"])
     }
 
+    func testFailedUndoKeepsTheStepAndCanBeRetried() async throws {
+        try await TestVideoFactory.makeVideo(at: export.appendingPathComponent("clip.mov"), seconds: 3)
+        try await TestVideoFactory.makeVideo(
+            at: export.appendingPathComponent("clip_COMPRESSED.mp4"),
+            seconds: 3,
+            fileType: .mp4
+        )
+        let finalizer = makeFinalizer()
+        finalizer.loadProject(projectDirectory: project, config: .default)
+        try await perform(finalizer, steps: 2)
+        XCTAssertEqual(finalizer.step, .flatten)
+
+        // The trashed original is gone from the Trash, so it can't be put back yet.
+        let aside = root.appendingPathComponent("clip.mov")
+        try FileManager.default.moveItem(at: trash.appendingPathComponent("clip.mov"), to: aside)
+        finalizer.goBack()
+        try await waitUntilIdle(finalizer)
+
+        XCTAssertEqual(finalizer.step, .flatten, "A half-reverted step must not be offered again")
+        XCTAssertTrue(finalizer.canUndo, "The part that failed must stay undoable")
+        XCTAssertFalse(finalizer.failures.isEmpty)
+
+        try FileManager.default.moveItem(at: aside, to: trash.appendingPathComponent("clip.mov"))
+        finalizer.goBack()
+        try await waitUntilIdle(finalizer)
+
+        XCTAssertEqual(finalizer.step, .cleanup)
+        XCTAssertEqual(finalizer.failures.map(\.message), [])
+        XCTAssertTrue(exists(export.appendingPathComponent("clip.mov")))
+        XCTAssertTrue(exists(export.appendingPathComponent("clip_COMPRESSED.mp4")))
+        XCTAssertFalse(exists(export.appendingPathComponent("clip.mp4")))
+    }
+
+    func testUndoMergeRestoresTheCompressedExportUnchanged() async throws {
+        try await TestVideoFactory.makeVideo(at: export.appendingPathComponent("clip.mov"), seconds: 2)
+        let compressed = export.appendingPathComponent("clip_COMPRESSED.mp4")
+        try await TestVideoFactory.makeVideo(at: compressed, seconds: 2, fileType: .mp4)
+        let before = try Data(contentsOf: compressed)
+        let finalizer = makeFinalizer()
+        finalizer.loadProject(projectDirectory: project, config: .default)
+        try await perform(finalizer, steps: 1)
+
+        finalizer.goBack()
+        try await waitUntilIdle(finalizer)
+
+        XCTAssertEqual(finalizer.step, .merge)
+        XCTAssertEqual(try Data(contentsOf: compressed), before)
+        XCTAssertEqual(
+            try FileManager.default.contentsOfDirectory(atPath: export.path).sorted(),
+            ["clip.mov", "clip_COMPRESSED.mp4"],
+            "Undo must not leave restore copies behind"
+        )
+    }
+
     // MARK: - Helpers
 
     private func makeFinalizer() -> DroneFinalizer {

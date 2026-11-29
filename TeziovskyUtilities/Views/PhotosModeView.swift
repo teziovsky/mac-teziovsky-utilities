@@ -138,12 +138,12 @@ struct PhotosModeView: View {
 
     private var albumBackButton: some View {
         Button {
-            Task { await appState.selectAlbum(nil) }
+            appState.closeAlbumFromToolbar()
         } label: {
             Label("Back", systemImage: "chevron.left")
         }
         .labelStyle(.iconOnly)
-        .help("Deselect album")
+        .help("Back to the album list (⌘[ or Esc)")
     }
 
     private func albumTitleHeader(_ album: PhotoAlbum) -> some View {

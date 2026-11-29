@@ -80,6 +80,13 @@ final class OrganizeExporter {
         }
     }
 
+    #if DEBUG
+    /// Test-only: puts the exporter in a running state for command tests.
+    func setRunningForTesting(_ running: Bool) {
+        isRunning = running
+    }
+    #endif
+
     func cancel() {
         exportTask?.cancel()
         exportTask = nil

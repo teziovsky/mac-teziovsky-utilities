@@ -393,6 +393,16 @@ extension AppState {
 }
 
 extension AppState {
+    /// The album toolbar's Back button: one click leaves the album, where Esc first clears
+    /// the photo selection. It goes through the Back decision, so while work runs it shows the
+    /// same banner as ⌘[ and Esc, and an open Quick Look panel closes first.
+    func closeAlbumFromToolbar() {
+        if decision(for: .back) == .perform, !QuickLookHelper.isPanelVisible {
+            selectedMediaID = nil
+        }
+        run(.back)
+    }
+
     /// Sidebar selection (click or arrow keys): the highlight moves at once, the album loads
     /// once the selection settles, so arrowing through large albums does not load each one.
     func selectAlbumFromSidebar(_ album: PhotoAlbum?) {
@@ -402,16 +412,19 @@ extension AppState {
             return
         }
         albumLoadGeneration += 1
+        let generation = albumLoadGeneration
         selectedAlbum = album
         selectedMediaID = nil
         mediaItems = []
         currentAlbumAssets = [:]
         mediaError = nil
         isLoadingMedia = true
-        sidebarSelectionTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 150_000_000)
-            guard !Task.isCancelled else { return }
-            await self?.selectAlbum(album)
+        sidebarSelectionTask = Task {
+            try? await Task.sleep(for: .milliseconds(150))
+            // Any other selection (Esc, Back, ⌘1–9, ⌘↑/⌘↓, Home) goes through `selectAlbum`,
+            // which bumps the generation: this one is stale then and must not win.
+            guard !Task.isCancelled, generation == albumLoadGeneration else { return }
+            await selectAlbum(album)
         }
     }
 }

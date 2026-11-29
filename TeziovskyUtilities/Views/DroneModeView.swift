@@ -101,7 +101,6 @@ struct DroneModeView: View {
                 Label("Go Back", systemImage: "chevron.backward")
             }
             .help("Go back one step (⌘[ or Esc). Never changes files.")
-            .disabled(!workflow.canGoBack || isBusy)
         }
 
         if workflow.canUndoFinalizeStep {
@@ -112,7 +111,6 @@ struct DroneModeView: View {
                     Label("Undo Last Step", systemImage: "arrow.uturn.backward")
                 }
                 .help("Revert the last finalize step: restore trashed files and undo renames (⌥⌘Z)")
-                .disabled(isBusy)
             }
         }
     }

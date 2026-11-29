@@ -235,7 +235,6 @@ struct LocalPhotosModeView: View {
             }
             .pillActionButton()
             .help("Back to the conversion preview (⌘[ or Esc)")
-            .disabled(service.isRunning)
             Text("Continue when the date-repair preview has been reviewed.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
@@ -619,7 +618,6 @@ private struct LocalMediaOrganizationPreviewCard: View {
             Button("Back to Date Preview", action: goBack)
                 .pillActionButton()
                 .help("Back to the date preview (⌘[ or Esc)")
-                .disabled(service.isRunning)
             Spacer()
             primaryButton
         }

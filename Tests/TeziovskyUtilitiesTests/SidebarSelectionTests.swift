@@ -29,6 +29,18 @@ final class SidebarSelectionTests: XCTestCase {
         XCTAssertFalse(state.isLoadingMedia)
     }
 
+    func testALaterSelectionWinsOverAPendingSidebarSelection() async throws {
+        let state = AppState()
+        state.selectAlbumFromSidebar(album("first"))
+
+        // Esc, Back or ⌘1–9 within the debounce select something else directly.
+        await state.selectAlbum(nil)
+        try await Task.sleep(nanoseconds: 300_000_000)
+
+        XCTAssertNil(state.selectedAlbum, "The pending sidebar selection must not reselect the album")
+        XCTAssertFalse(state.isLoadingMedia)
+    }
+
     private func album(_ id: String) -> PhotoAlbum {
         PhotoAlbum(id: id, name: id, mediaCount: 1, photoCount: 1, videoCount: 0, collectionIdentifier: id)
     }

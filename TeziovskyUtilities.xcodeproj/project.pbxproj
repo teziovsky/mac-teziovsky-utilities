@@ -26,6 +26,7 @@
 		889900112233445566778899 /* FileDatePreservation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 990011223344556677889900 /* FileDatePreservation.swift */; };
 		AABBCCDDEEFF001122334455 /* SleepAssertion.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCCDDEEFF00112233445566 /* SleepAssertion.swift */; };
 		F1E2D3C4B5A6978812345601 /* FileReplacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978812345602 /* FileReplacement.swift */; };
+		F1E2D3C4B5A6978812345603 /* MediaFileClassifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A6978812345604 /* MediaFileClassifier.swift */; };
 		E196206AD6D64E458CF84E2F /* AlbumSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A80FE1B411B441C8CEB3CD8 /* AlbumSidebarView.swift */; };
 		C3D4E5F6A7B84990A1B2C3D4 /* MainWindowKeyboardShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7498091A2B3C4 /* MainWindowKeyboardShortcuts.swift */; };
 		FDA1FFB081CD4AF180526F7A /* MediaGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8542DD10E74489281F31F8C /* MediaGridView.swift */; };
@@ -110,6 +111,7 @@
 		990011223344556677889900 /* FileDatePreservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDatePreservation.swift; sourceTree = "<group>"; };
 		BBCCDDEEFF00112233445566 /* SleepAssertion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepAssertion.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A6978812345602 /* FileReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileReplacement.swift; sourceTree = "<group>"; };
+		F1E2D3C4B5A6978812345604 /* MediaFileClassifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaFileClassifier.swift; sourceTree = "<group>"; };
 		7A80FE1B411B441C8CEB3CD8 /* AlbumSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumSidebarView.swift; sourceTree = "<group>"; };
 		B2C3D4E5F6A7498091A2B3C4 /* MainWindowKeyboardShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowKeyboardShortcuts.swift; sourceTree = "<group>"; };
 		C8542DD10E74489281F31F8C /* MediaGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaGridView.swift; sourceTree = "<group>"; };
@@ -257,6 +259,7 @@
 				990011223344556677889900 /* FileDatePreservation.swift */,
 				BBCCDDEEFF00112233445566 /* SleepAssertion.swift */,
 				F1E2D3C4B5A6978812345602 /* FileReplacement.swift */,
+				F1E2D3C4B5A6978812345604 /* MediaFileClassifier.swift */,
 				B2C3D4E5F6A7488990112234 /* SafeFilename.swift */,
 				B30000000000000000000001 /* LocalMediaTree.swift */,
 				B53584FA83D24DE4A697F2C1 /* ExifDateCodec.swift */,
@@ -412,6 +415,7 @@
 				889900112233445566778899 /* FileDatePreservation.swift in Sources */,
 				AABBCCDDEEFF001122334455 /* SleepAssertion.swift in Sources */,
 				F1E2D3C4B5A6978812345601 /* FileReplacement.swift in Sources */,
+				F1E2D3C4B5A6978812345603 /* MediaFileClassifier.swift in Sources */,
 				E196206AD6D64E458CF84E2F /* AlbumSidebarView.swift in Sources */,
 				C3D4E5F6A7B84990A1B2C3D4 /* MainWindowKeyboardShortcuts.swift in Sources */,
 				FDA1FFB081CD4AF180526F7A /* MediaGridView.swift in Sources */,

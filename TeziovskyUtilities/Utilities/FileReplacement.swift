@@ -10,8 +10,9 @@ enum FileReplacement {
         let fileManager = FileManager.default
         let staged = target.deletingLastPathComponent()
             .appendingPathComponent(".replacement-\(UUID().uuidString)-\(target.lastPathComponent)")
-        try fileManager.copyItem(at: source, to: staged)
         do {
+            // Inside the `do`: a copy that fails partway still leaves a staged file to remove.
+            try fileManager.copyItem(at: source, to: staged)
             if fileManager.fileExists(atPath: target.path) {
                 _ = try fileManager.replaceItemAt(target, withItemAt: staged, options: .usingNewMetadataOnly)
             } else {

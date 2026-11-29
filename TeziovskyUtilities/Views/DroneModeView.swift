@@ -598,6 +598,12 @@ private struct DroneWorkflowStepContainer<Content: View>: View {
                         Text(statusMessage ?? "Working…")
                             .font(.callout)
                             .foregroundStyle(.secondary)
+                    } else if let statusMessage {
+                        // E.g. why the step can't run yet, or what the last undo did.
+                        Label(statusMessage, systemImage: "info.circle")
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer()
                     if let secondaryActionTitle, let secondaryAction {

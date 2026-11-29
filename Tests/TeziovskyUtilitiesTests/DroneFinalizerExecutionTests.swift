@@ -124,6 +124,18 @@ final class DroneFinalizerExecutionTests: XCTestCase {
         XCTAssertTrue(finalizer.canUndo, "The part that failed must stay undoable")
         XCTAssertFalse(finalizer.failures.isEmpty)
 
+        // The next step must not run on a half-reverted project, and must say why.
+        let raw = project.appendingPathComponent("raw")
+        finalizer.performCurrentStep()
+        try await waitUntilIdle(finalizer)
+        XCTAssertEqual(finalizer.step, .flatten)
+        XCTAssertTrue(exists(raw), "Flatten must not run while an undo is unfinished")
+        XCTAssertTrue(exists(export.appendingPathComponent("clip_COMPRESSED.mp4")))
+        XCTAssertTrue(
+            finalizer.statusMessage?.contains("⌥⌘Z") == true,
+            "The blocked step must point to Undo: \(finalizer.statusMessage ?? "nil")"
+        )
+
         try FileManager.default.moveItem(at: aside, to: trash.appendingPathComponent("clip.mov"))
         finalizer.goBack()
         try await waitUntilIdle(finalizer)

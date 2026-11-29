@@ -22,6 +22,9 @@ struct LocalPhotosModeView: View {
             }
         }
         .navigationTitle(AppBranding.localPhotosModeTitle)
+        // The content's large header names the workflow, like Reminders' list title; the
+        // window keeps the title for the Window menu and Mission Control.
+        .toolbar(removing: .title)
         .searchable(text: $filter, placement: .toolbar, prompt: "Filter files")
         .toolbar {
             ToolbarItem(placement: .navigation) {

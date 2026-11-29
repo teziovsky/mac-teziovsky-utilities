@@ -36,6 +36,9 @@ struct ExternalDriveModeView: View {
             }
         }
         .navigationTitle(AppBranding.externalDriveModeTitle)
+        // The content's large header names the workflow, like Reminders' list title; the
+        // window keeps the title for the Window menu and Mission Control.
+        .toolbar(removing: .title)
         .toolbar {
             ToolbarItem(placement: .navigation) {
                 Button {

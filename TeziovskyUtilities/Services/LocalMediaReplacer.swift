@@ -113,10 +113,16 @@ struct LocalMediaReplacer {
 
     @Sendable
     static func defaultVerify(_ pair: LocalMediaReplaceablePair) async throws {
-        if pair.isVideo {
-            try await verifyVideo(copy: pair.copyURL, original: pair.originalURL)
+        try await verifyCopy(pair.copyURL, original: pair.originalURL, isVideo: pair.isVideo)
+    }
+
+    /// Whether `copy` can stand in for `original`: it fully decodes and its file is complete.
+    @Sendable
+    static func verifyCopy(_ copy: URL, original: URL, isVideo: Bool) async throws {
+        if isVideo {
+            try await verifyVideo(copy: copy, original: original)
         } else {
-            try verifyImage(copy: pair.copyURL, original: pair.originalURL)
+            try verifyImage(copy: copy, original: original)
         }
     }
 

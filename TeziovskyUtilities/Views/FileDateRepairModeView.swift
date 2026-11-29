@@ -445,8 +445,8 @@ private struct LocalMediaConversionPreviewCard: View {
                 .keyboardShortcut(.defaultAction)
         } message: {
             Text("Files convert exactly as shown in the preview. Originals marked "
-                + "“Original removed after verification” are permanently deleted once their "
-                + "converted copy checks out.")
+                + "“Original moved to Trash after verification” go to the Trash once their "
+                + "converted copy fully decodes and is complete.")
         }
     }
 
@@ -517,7 +517,7 @@ private struct LocalMediaConversionRow: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Label(
-                    item.keepOriginal ? "Original will be kept" : "Original removed after verification",
+                    item.keepOriginal ? "Original will be kept" : "Original moved to Trash after verification",
                     systemImage: item.keepOriginal ? "doc.on.doc" : "checkmark.shield"
                 )
                 .font(.caption)

@@ -76,7 +76,55 @@ final class LocalMediaConversionTests: XCTestCase {
         XCTAssertEqual(items.map(\.destinationWasRenamed), [false, true])
     }
 
-    func testConvertsHEICToVerifiedJPEGBeforeRemovingOriginal() async throws {
+    func testConvertsHEICToVerifiedJPEGAndTrashesTheOriginal() async throws {
+        let item = try await makeHEICItem(keepOriginals: false)
+        let trash = root.appendingPathComponent("Trash", isDirectory: true)
+        try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+
+        try await LocalMediaConverter.convert(item, trash: { url in
+            try FileManager.default.moveItem(at: url, to: trash.appendingPathComponent(url.lastPathComponent))
+        })
+
+        XCTAssertFalse(FileManager.default.fileExists(atPath: item.sourceURL.path))
+        XCTAssertTrue(
+            FileManager.default.fileExists(atPath: trash.appendingPathComponent("photo.heic").path),
+            "The original must go to the Trash, never be deleted permanently"
+        )
+        let converted = try XCTUnwrap(CGImageSourceCreateWithURL(item.destinationURL as CFURL, nil))
+        XCTAssertGreaterThan(CGImageSourceGetCount(converted), 0)
+    }
+
+    func testKeepsTheOriginalWhenTheCopyFailsTheReplacementCheck() async throws {
+        let item = try await makeHEICItem(keepOriginals: false)
+        struct Incomplete: Error {}
+
+        do {
+            try await LocalMediaConverter.convert(
+                item,
+                trash: { _ in XCTFail("Nothing may be trashed when the copy fails its check") },
+                verifyCopy: { _, _, _ in throw Incomplete() }
+            )
+            XCTFail("A copy that fails its check must fail the conversion")
+        } catch is Incomplete {}
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: item.sourceURL.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: item.destinationURL.path))
+    }
+
+    func testKeptOriginalSkipsTheReplacementCheck() async throws {
+        let item = try await makeHEICItem(keepOriginals: true)
+
+        try await LocalMediaConverter.convert(
+            item,
+            trash: { _ in XCTFail("A kept original must not be trashed") },
+            verifyCopy: { _, _, _ in XCTFail("A kept original needs no replacement check") }
+        )
+
+        XCTAssertTrue(FileManager.default.fileExists(atPath: item.sourceURL.path))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: item.destinationURL.path))
+    }
+
+    private func makeHEICItem(keepOriginals: Bool) async throws -> LocalMediaConversionItem {
         let source = root.appendingPathComponent("photo.heic")
         guard let context = CGContext(
             data: nil,
@@ -104,14 +152,8 @@ final class LocalMediaConversionTests: XCTestCase {
             fileURL: source,
             relativePath: "photo.heic",
             rootDirectory: root,
-            config: LocalMediaConversionConfig(keepOriginals: false, videoOutputContainer: .mp4)
+            config: LocalMediaConversionConfig(keepOriginals: keepOriginals, videoOutputContainer: .mp4)
         )
-        let item = try XCTUnwrap(plannedItem)
-        try await LocalMediaConverter.convert(item)
-
-        XCTAssertFalse(FileManager.default.fileExists(atPath: source.path))
-        XCTAssertTrue(FileManager.default.fileExists(atPath: item.destinationURL.path))
-        let converted = try XCTUnwrap(CGImageSourceCreateWithURL(item.destinationURL as CFURL, nil))
-        XCTAssertGreaterThan(CGImageSourceGetCount(converted), 0)
+        return try XCTUnwrap(plannedItem)
     }
 }

@@ -140,6 +140,11 @@ enum LocalMediaConversionKind: Sendable, Equatable {
     case legacyVideo(LocalVideoOutputContainer, LocalVideoCodec)
     case remuxVideo(LocalVideoOutputContainer)
 
+    var isVideo: Bool {
+        if case .heicToJPEG = self { return false }
+        return true
+    }
+
     var label: String {
         switch self {
         case .heicToJPEG: return "HEIC → highest-quality JPEG"

@@ -110,6 +110,7 @@ final class ConvertedVideoDateTests: XCTestCase {
             fileExtension = "jpg"
         }
         let destination = root.appendingPathComponent("converted-\(UUID().uuidString).\(fileExtension)")
+        let trash = root.appendingPathComponent("Trash-\(UUID().uuidString)", isDirectory: true)
         try await LocalMediaConverter.convert(LocalMediaConversionItem(
             sourceURL: source,
             sourceRelativePath: source.lastPathComponent,
@@ -118,7 +119,11 @@ final class ConvertedVideoDateTests: XCTestCase {
             kind: kind,
             keepOriginal: keepOriginal,
             destinationWasRenamed: false
-        ))
+        ), trash: { url in
+            // Never the user's Trash.
+            try FileManager.default.createDirectory(at: trash, withIntermediateDirectories: true)
+            try FileManager.default.moveItem(at: url, to: trash.appendingPathComponent(url.lastPathComponent))
+        })
         return destination
     }
 

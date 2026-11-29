@@ -259,9 +259,18 @@ private final class MediaConversionCancellation: @unchecked Sendable {
 }
 
 enum LocalMediaConverter {
+    /// Moves an original to the Trash once its converted copy has taken over.
+    typealias Trash = @Sendable (URL) throws -> Void
+    /// Proves the copy can stand in for the original before the original goes. The default is
+    /// the Replace step's full check: a truncated file can still open and play, so the
+    /// conversion's own quick check isn't enough once the original is about to go.
+    typealias VerifyCopy = @Sendable (_ copy: URL, _ original: URL, _ isVideo: Bool) async throws -> Void
+
     static func convert(
         _ item: LocalMediaConversionItem,
-        fileManager: FileManager = .default
+        fileManager: FileManager = .default,
+        trash: Trash = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) },
+        verifyCopy: VerifyCopy = LocalMediaReplacer.verifyCopy
     ) async throws {
         try Task.checkCancellation()
         guard fileManager.fileExists(atPath: item.sourceURL.path) else {
@@ -303,7 +312,9 @@ enum LocalMediaConverter {
             if item.keepOriginal {
                 markConverted(item.sourceURL, destination: item.destinationURL)
             } else {
-                try fileManager.removeItem(at: item.sourceURL)
+                try await verifyCopy(item.destinationURL, item.sourceURL, item.kind.isVideo)
+                try Task.checkCancellation()
+                try trash(item.sourceURL)
             }
         } catch {
             try? fileManager.removeItem(at: item.destinationURL)

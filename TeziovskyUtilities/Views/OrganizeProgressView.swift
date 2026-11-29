@@ -121,7 +121,10 @@ struct OrganizeProgressView: View {
                 .foregroundStyle(.secondary)
         } else if progress.failedCount > 0 || progress.skippedCount > 0 {
             Text(
-                "Organize finished with issues. Exported files may remain on disk even when a move failed; you can run Organize again for remaining items."
+                """
+                    Organize finished with issues. Exported files may remain on disk even when a move failed; you can \
+                    run Organize again for remaining items.
+                    """
             )
             .foregroundStyle(.secondary)
         } else {

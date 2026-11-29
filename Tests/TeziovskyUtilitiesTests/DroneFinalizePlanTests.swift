@@ -67,7 +67,7 @@ final class DroneFinalizePlanTests: XCTestCase {
         let plan = makePlan([
             "a.mov", "a_COMPRESSED.mp4",
             "orphan_COMPRESSED.mp4",
-            "photo.jpg",
+            "photo.jpg"
         ])
         XCTAssertEqual(Set(plan.finalMediaNames), ["a.mp4", "orphan.mp4", "photo.jpg"])
     }

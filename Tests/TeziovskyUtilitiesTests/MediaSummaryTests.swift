@@ -9,7 +9,7 @@ final class MediaSummaryTests: XCTestCase {
     func testSummaryFromItems() {
         let items = [
             MediaItem(id: "1", filename: "a.jpg", isVideo: false, creationDate: nil),
-            MediaItem(id: "2", filename: "b.mov", isVideo: true, creationDate: nil),
+            MediaItem(id: "2", filename: "b.mov", isVideo: true, creationDate: nil)
         ]
         XCTAssertEqual(MediaSummary.text(for: items), "1 photo, 1 video")
     }

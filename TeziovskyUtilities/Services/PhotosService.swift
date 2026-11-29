@@ -21,7 +21,10 @@ enum PhotosServiceError: LocalizedError, Sendable {
         case .accessDenied:
             return "Photos library access was denied. Grant access in System Settings → Privacy & Security → Photos."
         case .limitedAccess:
-            return "Full Photos library access is required to browse albums and organize. Grant full access in System Settings → Privacy & Security → Photos."
+            return """
+                Full Photos library access is required to browse albums and organize. Grant full access in System \
+                Settings → Privacy & Security → Photos.
+                """
         case .albumNotFound(let name):
             return "Album \"\(name)\" was not found in Photos."
         case .organizeFailed(let message):
@@ -90,7 +93,8 @@ final class PhotosService: NSObject {
         }.value
     }
 
-    /// Coalesces `photoLibraryDidChange` reloads while Organize is moving assets (one refresh at `endDeferringAlbumReloadFromLibraryChanges`).
+    /// Coalesces `photoLibraryDidChange` reloads while Organize is moving assets
+    /// (one refresh at `endDeferringAlbumReloadFromLibraryChanges`).
     func beginDeferringAlbumReloadFromLibraryChanges() {
         albumReloadDeferrals += 1
     }
@@ -335,7 +339,8 @@ final class PhotosService: NSObject {
 
     nonisolated private static func filename(for asset: PHAsset) -> String {
         let resources = PHAssetResource.assetResources(for: asset)
-        if let original = resources.first(where: { $0.type == .photo || $0.type == .video || $0.type == .fullSizeVideo }) {
+        let originalTypes: Set<PHAssetResourceType> = [.photo, .video, .fullSizeVideo]
+        if let original = resources.first(where: { originalTypes.contains($0.type) }) {
             return SafeFilename.sanitize(original.originalFilename, fallback: "photo")
         }
         let ext = asset.mediaType == .video ? "mov" : "jpg"

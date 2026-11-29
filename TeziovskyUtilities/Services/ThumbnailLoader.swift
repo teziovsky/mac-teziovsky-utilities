@@ -126,31 +126,40 @@ actor ThumbnailLoader {
     }
 
     func diskCacheURL(album: PhotoAlbum, itemID: String, pixelSize: Int = 512) -> URL {
-        let albumHash = SHA256.hash(data: Data(album.id.utf8)).compactMap { String(format: "%02x", $0) }.joined().prefix(16)
+        let albumHash = SHA256.hash(data: Data(album.id.utf8))
+            .map { String(format: "%02x", $0) }
+            .joined()
+            .prefix(16)
         let safeItemID = itemID.replacingOccurrences(of: "/", with: "_")
         let dir = cacheRoot.appendingPathComponent(String(albumHash), isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("\(safeItemID)@\(pixelSize).jpg")
     }
 
+    private struct CachedFile: Sendable {
+        let url: URL
+        let size: Int64
+        let date: Date
+    }
+
     private func pruneDiskCacheIfNeeded() async {
         let root = cacheRoot
         let cacheLimit = maxDiskCacheBytes
-        let files: [(url: URL, size: Int64, date: Date)] = await Task.detached {
+        let files: [CachedFile] = await Task.detached {
             guard let enumerator = FileManager.default.enumerator(
                 at: root,
                 includingPropertiesForKeys: [.fileSizeKey, .contentModificationDateKey],
                 options: [.skipsHiddenFiles]
             ) else { return [] }
 
-            var collected: [(url: URL, size: Int64, date: Date)] = []
+            var collected: [CachedFile] = []
             var total: Int64 = 0
             while let url = enumerator.nextObject() as? URL {
                 guard url.pathExtension.lowercased() == "jpg" else { continue }
                 let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
                 let size = Int64(values?.fileSize ?? 0)
                 let date = values?.contentModificationDate ?? .distantPast
-                collected.append((url, size, date))
+                collected.append(CachedFile(url: url, size: size, date: date))
                 total += size
             }
             guard total > cacheLimit else { return [] }

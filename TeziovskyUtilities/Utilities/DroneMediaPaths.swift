@@ -42,7 +42,10 @@ enum DroneMediaPaths {
             includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey],
             options: [.skipsHiddenFiles]
         )
-        for url in urls.sorted(by: { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }) {
+        let sorted = urls.sorted {
+            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
+        }
+        for url in sorted {
             let name = url.lastPathComponent
             let relative = prefix.isEmpty ? name : "\(prefix)/\(name)"
             let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isDirectoryKey])

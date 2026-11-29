@@ -120,7 +120,7 @@ final class DroneRelativeFinalizePlanTests: XCTestCase {
         let plan = DroneFinalizePlanBuilder.makePlan(
             exportFiles: [
                 "vertical/clip.mov",
-                "vertical/clip_COMPRESSED.mp4",
+                "vertical/clip_COMPRESSED.mp4"
             ],
             config: .default,
             isMedia: isMedia
@@ -133,7 +133,7 @@ final class DroneRelativeFinalizePlanTests: XCTestCase {
         let plan = DroneFinalizePlanBuilder.makePlan(
             exportFiles: [
                 "vertical/clip.mov",
-                "horizontal/clip_COMPRESSED.mp4",
+                "horizontal/clip_COMPRESSED.mp4"
             ],
             config: .default,
             isMedia: isMedia

@@ -30,9 +30,17 @@ struct MediaGridView: View {
             ProgressView("Loading media…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = appState.mediaError {
-            ContentUnavailableView("Could Not Load Media", systemImage: "exclamationmark.triangle", description: Text(error))
+            ContentUnavailableView(
+                "Could Not Load Media",
+                systemImage: "exclamationmark.triangle",
+                description: Text(error)
+            )
         } else if appState.mediaItems.isEmpty {
-            ContentUnavailableView("No Media", systemImage: "photo", description: Text("This album has no photos or videos."))
+            ContentUnavailableView(
+                "No Media",
+                systemImage: "photo",
+                description: Text("This album has no photos or videos.")
+            )
         } else if let album = appState.selectedAlbum {
             // Bound here, not force-unwrapped: when an album closes, SwiftUI can re-evaluate
             // this content before the parent removes the grid, while `selectedAlbum` is nil.

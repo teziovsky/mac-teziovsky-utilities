@@ -80,7 +80,10 @@ enum QuickLookHelper {
 
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("TeziovskyUtilities-QuickLook", isDirectory: true)
-        guard let contents = try? FileManager.default.contentsOfDirectory(at: tempDir, includingPropertiesForKeys: nil) else {
+        guard let contents = try? FileManager.default.contentsOfDirectory(
+            at: tempDir,
+            includingPropertiesForKeys: nil
+        ) else {
             return
         }
         let keepPaths = Set(tempExports.values.map(\.path))

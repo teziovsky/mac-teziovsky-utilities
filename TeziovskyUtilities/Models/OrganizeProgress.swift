@@ -22,6 +22,13 @@ struct OrganizeFailure: Identifiable, Sendable {
     let message: String
 }
 
+extension OrganizeFailure {
+    /// A failure for `filename` described by `error`.
+    init(filename: String, error: any Error) {
+        self.init(filename: filename, message: error.localizedDescription)
+    }
+}
+
 /// Remaining-time estimate for long exports, based on the average time per item so far.
 enum OrganizeETA {
     static func remaining(processed: Int, total: Int, elapsed: TimeInterval) -> TimeInterval? {

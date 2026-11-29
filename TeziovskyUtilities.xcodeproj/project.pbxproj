@@ -34,6 +34,8 @@
 		FDA1FFB081CD4AF180526F7A /* MediaGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8542DD10E74489281F31F8C /* MediaGridView.swift */; };
 		38F287CD62414D72A3E35796 /* OrganizeProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE88D550AA147A2A10449DB /* OrganizeProgressView.swift */; };
 		7ECD01CA2B604C1290A9B7DA /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0E58F090FFBE4CD68111AA5E /* SettingsView.swift */; };
+		D1A2B3C4D5E6F70000000008 /* LocalMediaSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010008 /* LocalMediaSettingsTab.swift */; };
+		D1A2B3C4D5E6F70000000007 /* DroneSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010007 /* DroneSettingsTab.swift */; };
 		542E4F26150440039DF5BC94 /* ToolPathField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9134CC30104548ACAA7C92B2 /* ToolPathField.swift */; };
 		A1F2B3C4D5E6478990112233 /* SafeFilename.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2C3D4E5F6A7488990112234 /* SafeFilename.swift */; };
 		A30000000000000000000001 /* LocalMediaTree.swift in Sources */ = {isa = PBXBuildFile; fileRef = B30000000000000000000001 /* LocalMediaTree.swift */; };
@@ -60,7 +62,10 @@
 		A00100000000000000000009 /* PermissionsOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000009 /* PermissionsOnboardingView.swift */; };
 		A0010000000000000000000A /* PhotosModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000000A /* PhotosModeView.swift */; };
 		A0010000000000000000000B /* DroneModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000000B /* DroneModeView.swift */; };
+		D1A2B3C4D5E6F70000000006 /* DroneWorkflowStepViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010006 /* DroneWorkflowStepViews.swift */; };
 		A00100000000000000000017 /* DroneFinalizeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000017 /* DroneFinalizeViews.swift */; };
+		D1A2B3C4D5E6F70000000005 /* DroneCleanupViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010005 /* DroneCleanupViews.swift */; };
+		D1A2B3C4D5E6F70000000004 /* DroneFlattenViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010004 /* DroneFlattenViews.swift */; };
 		A00100000000000000000012 /* DroneWorkflowCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000012 /* DroneWorkflowCoordinator.swift */; };
 		A00100000000000000000013 /* DroneExportScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000013 /* DroneExportScanner.swift */; };
 		A00100000000000000000014 /* HandBrakeCompressor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00100000000000000000014 /* HandBrakeCompressor.swift */; };
@@ -73,12 +78,16 @@
 		A00200000000000000000B01 /* LocalMediaOrganizationPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00200000000000000000B01 /* LocalMediaOrganizationPlanner.swift */; };
 		A00200000000000000000E5F /* LocalMediaReplacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00200000000000000000E5F /* LocalMediaReplacement.swift */; };
 		A00200000000000000000002 /* FileDateRepairService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00200000000000000000002 /* FileDateRepairService.swift */; };
+		D1A2B3C4D5E6F70000000003 /* FileDateRepairScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010003 /* FileDateRepairScanner.swift */; };
+		D1A2B3C4D5E6F70000000002 /* LocalPhotosService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010002 /* LocalPhotosService.swift */; };
+		D1A2B3C4D5E6F70000000010 /* LocalMediaOrganizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010010 /* LocalMediaOrganizer.swift */; };
 		A0010000000000000000F0A1 /* ExternalDriveModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000F0A1 /* ExternalDriveModeView.swift */; };
 		A0010000000000000000F0A3 /* ExternalDriveText.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000F0A3 /* ExternalDriveText.swift */; };
 		A0010000000000000000F0A4 /* ExternalDriveRunViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000F0A4 /* ExternalDriveRunViews.swift */; };
 		A0010000000000000000F0A5 /* ExternalDriveSettingsTab.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0010000000000000000F0A5 /* ExternalDriveSettingsTab.swift */; };
 		F1E2D3C4B5A6978812345609 /* SettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E2D3C4B5A697881234560A /* SettingsPane.swift */; };
 		A00200000000000000000003 /* FileDateRepairModeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00200000000000000000003 /* FileDateRepairModeView.swift */; };
+		D1A2B3C4D5E6F70000000009 /* LocalMediaReviewCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2B3C4D5E6F70000010009 /* LocalMediaReviewCards.swift */; };
 		A00200000000000000000C01 /* LocalMediaKeptSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00200000000000000000C01 /* LocalMediaKeptSection.swift */; };
 		873AF8C6EFB2412AB79BA78D /* LocalMediaListComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B69DA170D5944609FD87A0A /* LocalMediaListComponents.swift */; };
 		A00300000000000000000001 /* LocalMediaConversion.swift in Sources */ = {isa = PBXBuildFile; fileRef = B00300000000000000000001 /* LocalMediaConversion.swift */; };
@@ -122,6 +131,8 @@
 		C8542DD10E74489281F31F8C /* MediaGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaGridView.swift; sourceTree = "<group>"; };
 		CCE88D550AA147A2A10449DB /* OrganizeProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrganizeProgressView.swift; sourceTree = "<group>"; };
 		0E58F090FFBE4CD68111AA5E /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010008 /* LocalMediaSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaSettingsTab.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010007 /* DroneSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneSettingsTab.swift; sourceTree = "<group>"; };
 		9134CC30104548ACAA7C92B2 /* ToolPathField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolPathField.swift; sourceTree = "<group>"; };
 		B2C3D4E5F6A7488990112234 /* SafeFilename.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeFilename.swift; sourceTree = "<group>"; };
 		B30000000000000000000001 /* LocalMediaTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaTree.swift; sourceTree = "<group>"; };
@@ -147,7 +158,10 @@
 		B00100000000000000000009 /* PermissionsOnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionsOnboardingView.swift; sourceTree = "<group>"; };
 		B0010000000000000000000A /* PhotosModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotosModeView.swift; sourceTree = "<group>"; };
 		B0010000000000000000000B /* DroneModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneModeView.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010006 /* DroneWorkflowStepViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneWorkflowStepViews.swift; sourceTree = "<group>"; };
 		B00100000000000000000017 /* DroneFinalizeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneFinalizeViews.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010005 /* DroneCleanupViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneCleanupViews.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010004 /* DroneFlattenViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneFlattenViews.swift; sourceTree = "<group>"; };
 		B00100000000000000000012 /* DroneWorkflowCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneWorkflowCoordinator.swift; sourceTree = "<group>"; };
 		B00100000000000000000013 /* DroneExportScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DroneExportScanner.swift; sourceTree = "<group>"; };
 		B00100000000000000000014 /* HandBrakeCompressor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HandBrakeCompressor.swift; sourceTree = "<group>"; };
@@ -160,12 +174,16 @@
 		B00200000000000000000B01 /* LocalMediaOrganizationPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaOrganizationPlanner.swift; sourceTree = "<group>"; };
 		B00200000000000000000E5F /* LocalMediaReplacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaReplacement.swift; sourceTree = "<group>"; };
 		B00200000000000000000002 /* FileDateRepairService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDateRepairService.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010003 /* FileDateRepairScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDateRepairScanner.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010002 /* LocalPhotosService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalPhotosService.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010010 /* LocalMediaOrganizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaOrganizer.swift; sourceTree = "<group>"; };
 		B0010000000000000000F0A1 /* ExternalDriveModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDriveModeView.swift; sourceTree = "<group>"; };
 		B0010000000000000000F0A3 /* ExternalDriveText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDriveText.swift; sourceTree = "<group>"; };
 		B0010000000000000000F0A4 /* ExternalDriveRunViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDriveRunViews.swift; sourceTree = "<group>"; };
 		B0010000000000000000F0A5 /* ExternalDriveSettingsTab.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExternalDriveSettingsTab.swift; sourceTree = "<group>"; };
 		F1E2D3C4B5A697881234560A /* SettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPane.swift; sourceTree = "<group>"; };
 		B00200000000000000000003 /* FileDateRepairModeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileDateRepairModeView.swift; sourceTree = "<group>"; };
+		D1A2B3C4D5E6F70000010009 /* LocalMediaReviewCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaReviewCards.swift; sourceTree = "<group>"; };
 		B00200000000000000000C01 /* LocalMediaKeptSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaKeptSection.swift; sourceTree = "<group>"; };
 		7B69DA170D5944609FD87A0A /* LocalMediaListComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaListComponents.swift; sourceTree = "<group>"; };
 		B40000000000000000000001 /* LocalMediaTreeList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaTreeList.swift; sourceTree = "<group>"; };
@@ -247,6 +265,9 @@
 				B0010000000000000000F007 /* ExternalDriveNotifier.swift */,
 				B00100000000000000000011 /* MediaMetadataReader.swift */,
 				B00200000000000000000002 /* FileDateRepairService.swift */,
+				D1A2B3C4D5E6F70000010003 /* FileDateRepairScanner.swift */,
+				D1A2B3C4D5E6F70000010002 /* LocalPhotosService.swift */,
+				D1A2B3C4D5E6F70000010010 /* LocalMediaOrganizer.swift */,
 				B00300000000000000000001 /* LocalMediaConversion.swift */,
 				B00300000000000000000099 /* HEVCRetagger.swift */,
 				B003000000000000000000A0 /* LocalMediaRemuxVerifier.swift */,
@@ -292,6 +313,8 @@
 				C8542DD10E74489281F31F8C /* MediaGridView.swift */,
 				CCE88D550AA147A2A10449DB /* OrganizeProgressView.swift */,
 				0E58F090FFBE4CD68111AA5E /* SettingsView.swift */,
+				D1A2B3C4D5E6F70000010008 /* LocalMediaSettingsTab.swift */,
+				D1A2B3C4D5E6F70000010007 /* DroneSettingsTab.swift */,
 				9134CC30104548ACAA7C92B2 /* ToolPathField.swift */,
 				223344556677889900112233 /* PhotosAccessViews.swift */,
 				B00100000000000000000007 /* RootView.swift */,
@@ -299,12 +322,16 @@
 				B00100000000000000000009 /* PermissionsOnboardingView.swift */,
 				B0010000000000000000000A /* PhotosModeView.swift */,
 				B0010000000000000000000B /* DroneModeView.swift */,
+				D1A2B3C4D5E6F70000010006 /* DroneWorkflowStepViews.swift */,
 				B00100000000000000000017 /* DroneFinalizeViews.swift */,
+				D1A2B3C4D5E6F70000010005 /* DroneCleanupViews.swift */,
+				D1A2B3C4D5E6F70000010004 /* DroneFlattenViews.swift */,
 				B0010000000000000000F0A1 /* ExternalDriveModeView.swift */,
 				B0010000000000000000F0A4 /* ExternalDriveRunViews.swift */,
 				B0010000000000000000F0A5 /* ExternalDriveSettingsTab.swift */,
 				F1E2D3C4B5A697881234560A /* SettingsPane.swift */,
 				B00200000000000000000003 /* FileDateRepairModeView.swift */,
+				D1A2B3C4D5E6F70000010009 /* LocalMediaReviewCards.swift */,
 				B00200000000000000000C01 /* LocalMediaKeptSection.swift */,
 				B00200000000000000000E62 /* LocalMediaReplacementSection.swift */,
 				7B69DA170D5944609FD87A0A /* LocalMediaListComponents.swift */,
@@ -432,6 +459,8 @@
 				FDA1FFB081CD4AF180526F7A /* MediaGridView.swift in Sources */,
 				38F287CD62414D72A3E35796 /* OrganizeProgressView.swift in Sources */,
 				7ECD01CA2B604C1290A9B7DA /* SettingsView.swift in Sources */,
+				D1A2B3C4D5E6F70000000008 /* LocalMediaSettingsTab.swift in Sources */,
+				D1A2B3C4D5E6F70000000007 /* DroneSettingsTab.swift in Sources */,
 				542E4F26150440039DF5BC94 /* ToolPathField.swift in Sources */,
 				A1F2B3C4D5E6478990112233 /* SafeFilename.swift in Sources */,
 				A30000000000000000000001 /* LocalMediaTree.swift in Sources */,
@@ -462,7 +491,10 @@
 				A00100000000000000000009 /* PermissionsOnboardingView.swift in Sources */,
 				A0010000000000000000000A /* PhotosModeView.swift in Sources */,
 				A0010000000000000000000B /* DroneModeView.swift in Sources */,
+				D1A2B3C4D5E6F70000000006 /* DroneWorkflowStepViews.swift in Sources */,
 				A00100000000000000000017 /* DroneFinalizeViews.swift in Sources */,
+				D1A2B3C4D5E6F70000000005 /* DroneCleanupViews.swift in Sources */,
+				D1A2B3C4D5E6F70000000004 /* DroneFlattenViews.swift in Sources */,
 				A00200000000000000000A01 /* ExternalDriveModels.swift in Sources */,
 				A00100000000000000000A02 /* ExternalDriveClassifier.swift in Sources */,
 				A00100000000000000000A03 /* ExternalDriveLocations.swift in Sources */,
@@ -470,12 +502,16 @@
 				A00200000000000000000B01 /* LocalMediaOrganizationPlanner.swift in Sources */,
 				A00200000000000000000E5F /* LocalMediaReplacement.swift in Sources */,
 				A00200000000000000000002 /* FileDateRepairService.swift in Sources */,
+				D1A2B3C4D5E6F70000000003 /* FileDateRepairScanner.swift in Sources */,
+				D1A2B3C4D5E6F70000000002 /* LocalPhotosService.swift in Sources */,
+				D1A2B3C4D5E6F70000000010 /* LocalMediaOrganizer.swift in Sources */,
 				A0010000000000000000F0A1 /* ExternalDriveModeView.swift in Sources */,
 				A0010000000000000000F0A3 /* ExternalDriveText.swift in Sources */,
 				A0010000000000000000F0A4 /* ExternalDriveRunViews.swift in Sources */,
 				A0010000000000000000F0A5 /* ExternalDriveSettingsTab.swift in Sources */,
 				F1E2D3C4B5A6978812345609 /* SettingsPane.swift in Sources */,
 				A00200000000000000000003 /* FileDateRepairModeView.swift in Sources */,
+				D1A2B3C4D5E6F70000000009 /* LocalMediaReviewCards.swift in Sources */,
 				A00200000000000000000C01 /* LocalMediaKeptSection.swift in Sources */,
 				873AF8C6EFB2412AB79BA78D /* LocalMediaListComponents.swift in Sources */,
 				A40000000000000000000001 /* LocalMediaTreeList.swift in Sources */,

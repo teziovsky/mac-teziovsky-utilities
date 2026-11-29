@@ -174,17 +174,24 @@ final class DroneFinalizer {
                     } catch {
                         issues.append(OrganizeFailure(
                             filename: pair.compressedRelativePath,
-                            message: "Container metadata not copied (\(error.localizedDescription)); file dates still applied."
+                            message: "Container metadata not copied (\(error.localizedDescription)); "
+                                + "file dates still applied."
                         ))
                     }
-                } else if let values = try? compressedURL.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey]) {
-                    ops.append(.restoreDates(url: compressedURL, creation: values.creationDate, modification: values.contentModificationDate))
+                } else if let values = try? compressedURL.resourceValues(
+                    forKeys: [.creationDateKey, .contentModificationDateKey]
+                ) {
+                    ops.append(.restoreDates(
+                        url: compressedURL,
+                        creation: values.creationDate,
+                        modification: values.contentModificationDate
+                    ))
                 }
 
                 do {
                     try FileDatePreservation.copyFileDates(from: sourceURL, to: compressedURL)
                 } catch {
-                    issues.append(OrganizeFailure(filename: pair.compressedRelativePath, message: error.localizedDescription))
+                    issues.append(OrganizeFailure(filename: pair.compressedRelativePath, error: error))
                 }
             }
 
@@ -220,7 +227,7 @@ final class DroneFinalizer {
                     try fileManager.moveItem(at: compressedURL, to: finalURL)
                     ops.append(.move(from: compressedURL, to: finalURL))
                 } catch {
-                    issues.append(OrganizeFailure(filename: pair.compressedRelativePath, message: error.localizedDescription))
+                    issues.append(OrganizeFailure(filename: pair.compressedRelativePath, error: error))
                 }
             }
 
@@ -232,7 +239,7 @@ final class DroneFinalizer {
                     try fileManager.moveItem(at: originalURL, to: finalURL)
                     ops.append(.move(from: originalURL, to: finalURL))
                 } catch {
-                    issues.append(OrganizeFailure(filename: item.originalRelativePath, message: error.localizedDescription))
+                    issues.append(OrganizeFailure(filename: item.originalRelativePath, error: error))
                 }
             }
 
@@ -267,7 +274,7 @@ final class DroneFinalizer {
                     try fileManager.moveItem(at: fromURL, to: destination)
                     ops.append(.move(from: fromURL, to: destination))
                 } catch {
-                    issues.append(OrganizeFailure(filename: relativePath, message: error.localizedDescription))
+                    issues.append(OrganizeFailure(filename: relativePath, error: error))
                 }
             }
 
@@ -278,7 +285,7 @@ final class DroneFinalizer {
                         ops.append(.untrash(original: rawDir, trashed: trashed))
                     }
                 } catch {
-                    issues.append(OrganizeFailure(filename: config.rawDirectoryName, message: error.localizedDescription))
+                    issues.append(OrganizeFailure(filename: config.rawDirectoryName, error: error))
                 }
             }
 
@@ -292,6 +299,9 @@ final class DroneFinalizer {
         }
     }
 
+}
+
+extension DroneFinalizer {
     /// Only an emptied export folder goes to the Trash. Anything still inside (non-media files,
     /// conflicts, failed moves) was never shown as "will be deleted", so the folder is kept.
     private func trashExportDirectoryIfEmpty(
@@ -316,7 +326,7 @@ final class DroneFinalizer {
                 ops.append(.untrash(original: exportDir, trashed: trashed))
             }
         } catch {
-            issues.append(OrganizeFailure(filename: config.exportDirectoryName, message: error.localizedDescription))
+            issues.append(OrganizeFailure(filename: config.exportDirectoryName, error: error))
         }
     }
 
@@ -341,6 +351,9 @@ final class DroneFinalizer {
         }
     }
 
+}
+
+extension DroneFinalizer {
     // MARK: - Undo
 
     func goBack() {
@@ -354,7 +367,10 @@ final class DroneFinalizer {
                     try await op.reverse()
                 } catch {
                     failedOps.insert(op, at: 0)
-                    issues.append(OrganizeFailure(filename: "", message: "Could not undo: \(error.localizedDescription)"))
+                    issues.append(OrganizeFailure(
+                        filename: "",
+                        message: "Could not undo: \(error.localizedDescription)"
+                    ))
                 }
             }
             failures = issues

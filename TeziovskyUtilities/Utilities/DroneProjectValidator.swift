@@ -47,40 +47,17 @@ enum DroneProjectValidator {
         }
         treeLines.append("└── \(config.exportDirectoryName)/")
 
-        let rawVertical = isDirectory(rawDir.appendingPathComponent(config.verticalDirectoryName, isDirectory: true), fileManager: fileManager)
-        let rawHorizontal = isDirectory(rawDir.appendingPathComponent(config.horizontalDirectoryName, isDirectory: true), fileManager: fileManager)
-        let exportVertical = isDirectory(exportDir.appendingPathComponent(config.verticalDirectoryName, isDirectory: true), fileManager: fileManager)
-        let exportHorizontal = isDirectory(exportDir.appendingPathComponent(config.horizontalDirectoryName, isDirectory: true), fileManager: fileManager)
-
-        let usesOrientation = rawVertical || rawHorizontal || exportVertical || exportHorizontal
-        let layoutMode: DroneProjectLayoutMode = usesOrientation
-            ? .oriented(vertical: rawVertical || exportVertical, horizontal: rawHorizontal || exportHorizontal)
+        let found = OrientationFolders(raw: rawDir, export: exportDir, config: config) {
+            isDirectory($0, fileManager: fileManager)
+        }
+        let layoutMode: DroneProjectLayoutMode = found.isUsed
+            ? .oriented(vertical: found.rawVertical || found.exportVertical,
+                        horizontal: found.rawHorizontal || found.exportHorizontal)
             : .flat
 
-        if usesOrientation {
-            appendOrientationTree(
-                to: &treeLines,
-                rawVertical: rawVertical,
-                rawHorizontal: rawHorizontal,
-                exportVertical: exportVertical,
-                exportHorizontal: exportHorizontal,
-                config: config
-            )
-
-            if rawVertical && !exportVertical {
-                messages.append("“\(config.rawDirectoryName)/\(config.verticalDirectoryName)/” exists but “\(config.exportDirectoryName)/\(config.verticalDirectoryName)/” is missing.")
-            }
-            if exportVertical && !rawVertical {
-                messages.append("“\(config.exportDirectoryName)/\(config.verticalDirectoryName)/” exists but “\(config.rawDirectoryName)/\(config.verticalDirectoryName)/” is missing.")
-            }
-            if rawHorizontal && !exportHorizontal {
-                messages.append("“\(config.rawDirectoryName)/\(config.horizontalDirectoryName)/” exists but “\(config.exportDirectoryName)/\(config.horizontalDirectoryName)/” is missing.")
-            }
-            if exportHorizontal && !rawHorizontal {
-                messages.append("“\(config.exportDirectoryName)/\(config.horizontalDirectoryName)/” exists but “\(config.rawDirectoryName)/\(config.horizontalDirectoryName)/” is missing.")
-            }
-        } else {
-            treeLines[treeLines.count - 2] = treeLines[treeLines.count - 2].replacingOccurrences(of: "├──", with: "├──")
+        if found.isUsed {
+            appendOrientationTree(to: &treeLines, found: found, config: config)
+            messages += orientationMismatches(found, config: config)
         }
 
         if messages.isEmpty {
@@ -109,7 +86,7 @@ enum DroneProjectValidator {
         let fileManager = FileManager.default
         let roots = [
             projectDirectory.appendingPathComponent(config.rawDirectoryName, isDirectory: true),
-            projectDirectory.appendingPathComponent(config.exportDirectoryName, isDirectory: true),
+            projectDirectory.appendingPathComponent(config.exportDirectoryName, isDirectory: true)
         ]
         for root in roots {
             if needsVertical {
@@ -141,25 +118,60 @@ enum DroneProjectValidator {
         )
     }
 
+    /// Which orientation subfolders exist under the raw and export folders.
+    private struct OrientationFolders {
+        let rawVertical: Bool
+        let rawHorizontal: Bool
+        let exportVertical: Bool
+        let exportHorizontal: Bool
+
+        init(raw: URL, export: URL, config: DroneFinalizeConfig, exists: (URL) -> Bool) {
+            func sub(_ root: URL, _ name: String) -> Bool {
+                exists(root.appendingPathComponent(name, isDirectory: true))
+            }
+            rawVertical = sub(raw, config.verticalDirectoryName)
+            rawHorizontal = sub(raw, config.horizontalDirectoryName)
+            exportVertical = sub(export, config.verticalDirectoryName)
+            exportHorizontal = sub(export, config.horizontalDirectoryName)
+        }
+
+        var isUsed: Bool { rawVertical || rawHorizontal || exportVertical || exportHorizontal }
+    }
+
+    private static func orientationMismatches(_ found: OrientationFolders, config: DroneFinalizeConfig) -> [String] {
+        let raw = config.rawDirectoryName
+        let export = config.exportDirectoryName
+        let vertical = config.verticalDirectoryName
+        let horizontal = config.horizontalDirectoryName
+        func missing(_ present: String, _ absent: String, _ sub: String) -> String {
+            "“\(present)/\(sub)/” exists but “\(absent)/\(sub)/” is missing."
+        }
+        var messages: [String] = []
+        if found.rawVertical && !found.exportVertical { messages.append(missing(raw, export, vertical)) }
+        if found.exportVertical && !found.rawVertical { messages.append(missing(export, raw, vertical)) }
+        if found.rawHorizontal && !found.exportHorizontal { messages.append(missing(raw, export, horizontal)) }
+        if found.exportHorizontal && !found.rawHorizontal { messages.append(missing(export, raw, horizontal)) }
+        return messages
+    }
+
     private static func appendOrientationTree(
         to treeLines: inout [String],
-        rawVertical: Bool,
-        rawHorizontal: Bool,
-        exportVertical: Bool,
-        exportHorizontal: Bool,
+        found: OrientationFolders,
         config: DroneFinalizeConfig
     ) {
-        if rawVertical {
-            treeLines[1] = treeLines[1].replacingOccurrences(of: "├──", with: "├──") + " (\(config.verticalDirectoryName)/)"
+        let vertical = config.verticalDirectoryName
+        let horizontal = config.horizontalDirectoryName
+        if found.rawVertical {
+            treeLines[1] += " (\(vertical)/)"
         }
-        if exportVertical {
-            treeLines[2] = treeLines[2].replacingOccurrences(of: "└──", with: "└──") + " (\(config.verticalDirectoryName)/)"
+        if found.exportVertical {
+            treeLines[2] += " (\(vertical)/)"
         }
-        if rawHorizontal {
-            treeLines[1] += rawVertical ? ", \(config.horizontalDirectoryName)/" : " (\(config.horizontalDirectoryName)/)"
+        if found.rawHorizontal {
+            treeLines[1] += found.rawVertical ? ", \(horizontal)/" : " (\(horizontal)/)"
         }
-        if exportHorizontal {
-            treeLines[2] += exportVertical ? ", \(config.horizontalDirectoryName)/" : " (\(config.horizontalDirectoryName)/)"
+        if found.exportHorizontal {
+            treeLines[2] += found.exportVertical ? ", \(horizontal)/" : " (\(horizontal)/)"
         }
     }
 }

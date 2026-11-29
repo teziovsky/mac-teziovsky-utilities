@@ -20,7 +20,10 @@ struct PhotosLimitedAccessView: View {
     var body: some View {
         PhotosAccessUnavailableView(
             title: "Full Photos Access Required",
-            description: "This app needs full Photos library access to browse albums and organize. Select “Allow Access to All Photos” in System Settings."
+            description: """
+                This app needs full Photos library access to browse albums and organize. Select “Allow Access to All \
+                Photos” in System Settings.
+                """
         )
     }
 }
@@ -62,7 +65,10 @@ enum OrganizeCompleteMessaging {
         if !allAlbums.isEmpty && selectableAlbums.isEmpty {
             return (
                 "Good Job!",
-                "Every album in the sidebar is hidden under Omit from Organize. Turn one back on in Photos settings when you want to process more."
+                """
+                    Every album in the sidebar is hidden under Omit from Organize. Turn one back on in Photos settings \
+                    when you want to process more.
+                    """
             )
         }
 
@@ -85,7 +91,10 @@ enum OrganizeCompleteMessaging {
         if !suffix.isEmpty {
             return (
                 "All Organized!",
-                "Every album is hidden by the “\(suffix)” suffix or is empty. Adjust the suffix in General settings if needed."
+                """
+                    Every album is hidden by the “\(suffix)” suffix or is empty. Adjust the suffix in General settings \
+                    if needed.
+                    """
             )
         }
         return (

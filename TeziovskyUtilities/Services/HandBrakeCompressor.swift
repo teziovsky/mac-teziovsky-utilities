@@ -360,7 +360,7 @@ final class HandBrakeCompressionSession {
             }
 
             guard let cliURL = DroneToolPaths.resolveHandBrakeCLI(configuredPath: config.handBrakeCLIPath) else {
-                failures = [OrganizeFailure(filename: "", message: HandBrakeCompressorError.cliNotFound.localizedDescription)]
+                failures = [OrganizeFailure(filename: "", error: HandBrakeCompressorError.cliNotFound)]
                 progress?.isComplete = true
                 return
             }

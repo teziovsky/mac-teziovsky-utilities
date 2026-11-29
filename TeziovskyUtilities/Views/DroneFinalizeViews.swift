@@ -312,9 +312,10 @@ private struct DroneMetadataCompareTable: View {
     private func afterMergeValue(current: String, newValue: String?) -> some View {
         Group {
             if let newValue {
-                (Text(current).strikethrough().foregroundColor(.secondary.opacity(0.65))
-                    + Text("  ")
-                    + Text(newValue).foregroundColor(.green.opacity(0.92)))
+                Text("""
+                    \(Text(current).strikethrough().foregroundStyle(.secondary.opacity(0.65)))  \
+                    \(Text(newValue).foregroundStyle(.green.opacity(0.92)))
+                    """)
                     .font(.body.monospaced())
             } else {
                 Text(current)
@@ -567,12 +568,11 @@ private struct DroneCleanupActionRow: View {
     }
 
     private var actionText: Text {
-        Text(from)
-            .foregroundColor(.secondary.opacity(0.85))
-        + Text("  →  ")
-            .foregroundColor(.secondary.opacity(0.55))
-        + Text(to)
-            .foregroundColor(kind.tint.opacity(0.92))
+        Text("""
+            \(Text(from).foregroundStyle(.secondary.opacity(0.85)))\
+            \(Text("  →  ").foregroundStyle(.secondary.opacity(0.55)))\
+            \(Text(to).foregroundStyle(kind.tint.opacity(0.92)))
+            """)
     }
 }
 
@@ -844,12 +844,11 @@ private struct DroneFlattenMoveUpRow: View {
             Image(systemName: "doc")
                 .foregroundStyle(.secondary.opacity(0.75))
 
-            (Text(from)
-                .foregroundColor(.secondary.opacity(0.85))
-                + Text("  →  ")
-                .foregroundColor(.secondary.opacity(0.55))
-                + Text(to)
-                .foregroundColor(DroneFlattenStyle.moveUp.opacity(0.92)))
+            Text("""
+                \(Text(from).foregroundStyle(.secondary.opacity(0.85)))\
+                \(Text("  →  ").foregroundStyle(.secondary.opacity(0.55)))\
+                \(Text(to).foregroundStyle(DroneFlattenStyle.moveUp.opacity(0.92)))
+                """)
                 .font(.body.monospaced())
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)

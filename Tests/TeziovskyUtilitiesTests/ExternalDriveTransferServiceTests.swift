@@ -14,7 +14,8 @@ final class ExternalDriveTransferServiceTests: XCTestCase {
     var connection: TransferConnection!
     var log: MoverLogRecorder!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
+        try await super.setUp()
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("Transfer-\(UUID().uuidString)", isDirectory: true)
         src = root.appendingPathComponent("src", isDirectory: true)
@@ -28,7 +29,7 @@ final class ExternalDriveTransferServiceTests: XCTestCase {
         log = MoverLogRecorder()
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         if let root { try? FileManager.default.removeItem(at: root) }
     }
 

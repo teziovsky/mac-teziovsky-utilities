@@ -246,18 +246,6 @@ enum LocalMediaConversionError: LocalizedError {
     }
 }
 
-private final class MediaConversionCancellation: @unchecked Sendable {
-    let session: AVAssetExportSession
-
-    init(session: AVAssetExportSession) {
-        self.session = session
-    }
-
-    func cancel() {
-        session.cancelExport()
-    }
-}
-
 enum LocalMediaConverter {
     /// Moves an original to the Trash once its converted copy has taken over.
     typealias Trash = @Sendable (URL) throws -> Void
@@ -398,11 +386,9 @@ enum LocalMediaConverter {
         guard session.supportedFileTypes.contains(outputType) else {
             throw LocalMediaConversionError.unsupportedOutput
         }
-        session.outputURL = destinationURL
-        session.outputFileType = outputType
         session.shouldOptimizeForNetworkUse = container == .mp4
         session.metadata = (try? await asset.load(.commonMetadata)) ?? []
-        try await runExport(session)
+        try await runExport(session, to: destinationURL, as: outputType)
     }
 
     /// Copies the existing streams into a modern container without re-encoding.
@@ -424,35 +410,23 @@ enum LocalMediaConverter {
         guard session.supportedFileTypes.contains(outputType) else {
             throw LocalMediaConversionError.unsupportedOutput
         }
-        session.outputURL = destinationURL
-        session.outputFileType = outputType
         session.shouldOptimizeForNetworkUse = container == .mp4
         session.metadata = (try? await asset.load(.metadata)) ?? []
-        try await runExport(session)
+        try await runExport(session, to: destinationURL, as: outputType)
     }
 
-    private static func runExport(_ session: AVAssetExportSession) async throws {
+    /// Cancelling the task cancels the export.
+    private static func runExport(
+        _ session: AVAssetExportSession,
+        to url: URL,
+        as fileType: AVFileType
+    ) async throws {
         try Task.checkCancellation()
-        let cancellation = MediaConversionCancellation(session: session)
-        await withTaskCancellationHandler {
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                session.exportAsynchronously {
-                    continuation.resume()
-                }
-            }
-        } onCancel: {
-            cancellation.cancel()
-        }
-
-        switch session.status {
-        case .completed:
-            return
-        case .cancelled:
-            throw CancellationError()
-        default:
-            throw LocalMediaConversionError.exportFailed(
-                session.error?.localizedDescription ?? "Unknown video conversion error."
-            )
+        do {
+            try await session.export(to: url, as: fileType)
+        } catch {
+            if error is CancellationError || Task.isCancelled { throw CancellationError() }
+            throw LocalMediaConversionError.exportFailed(error.localizedDescription)
         }
     }
 

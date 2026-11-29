@@ -57,8 +57,8 @@ final class ExternalDriveTransferService: ObservableObject {
     private let mover: ExternalDriveMover
     private let preflight: (ExternalDriveFolderResolution) -> ExternalDrivePreflight
     private let folders: (ExternalDriveFolderRole) -> ExternalDriveFolderResolution
-    private let notify: (String, String) -> Void
-    private let requestNotificationPermission: () -> Void
+    private let notify: @MainActor (String, String) -> Void
+    private let requestNotificationPermission: @MainActor () -> Void
     private let log: @Sendable (String) -> Void
 
     private var sourceOverride: URL?
@@ -80,8 +80,8 @@ final class ExternalDriveTransferService: ObservableObject {
         },
         folders: @escaping (ExternalDriveFolderRole) -> ExternalDriveFolderResolution =
             AppSettings.resolveExternalDriveFolder,
-        notify: @escaping (String, String) -> Void = ExternalDriveNotifier.post,
-        requestNotificationPermission: @escaping () -> Void = ExternalDriveNotifier.requestAuthorization,
+        notify: @escaping @MainActor (String, String) -> Void = ExternalDriveNotifier.post,
+        requestNotificationPermission: @escaping @MainActor () -> Void = ExternalDriveNotifier.requestAuthorization,
         log: @escaping @Sendable (String) -> Void = { ExternalDriveLog.shared.append($0) }
     ) {
         self.mover = mover

@@ -1,5 +1,6 @@
 import Foundation
 import Photos
+import Synchronization
 
 enum PhotosAuthorizationState: Sendable {
     case authorized
@@ -375,7 +376,6 @@ struct AlbumContents: @unchecked Sendable {
 // MARK: - Creating "done" albums
 
 extension PhotosService {
-    private typealias AlbumContinuation = CheckedContinuation<PHAssetCollection, Error>
 
     nonisolated private static func fetchFolder(title: String) -> PHCollectionList? {
         let folders = PHCollectionList.fetchCollectionLists(with: .folder, subtype: .any, options: nil)
@@ -397,37 +397,27 @@ extension PhotosService {
         inFolderTitled folderTitle: String?
     ) async throws -> PHAssetCollection {
         let existingFolder = folderTitle.flatMap { fetchFolder(title: $0) }
-        return try await withCheckedThrowingContinuation { (continuation: AlbumContinuation) in
-            var createdIdentifier: String?
-            PHPhotoLibrary.shared().performChanges {
-                let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
-                let placeholder = request.placeholderForCreatedAssetCollection
-                createdIdentifier = placeholder.localIdentifier
-                if let existingFolder {
-                    PHCollectionListChangeRequest(for: existingFolder)?
-                        .addChildCollections([placeholder] as NSArray)
-                } else if let folderTitle {
-                    PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: folderTitle)
-                        .addChildCollections([placeholder] as NSArray)
-                }
-            } completionHandler: { success, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                guard success,
-                      let createdIdentifier,
-                      let collection = PHAssetCollection.fetchAssetCollections(
-                        withLocalIdentifiers: [createdIdentifier],
-                        options: nil
-                      ).firstObject else {
-                    continuation.resume(
-                        throwing: PhotosServiceError.organizeFailed("Could not create album \"\(title)\".")
-                    )
-                    return
-                }
-                continuation.resume(returning: collection)
+        // Written inside the change block, read once `performChanges` has returned.
+        let createdIdentifier = Mutex<String?>(nil)
+        try await PHPhotoLibrary.shared().performChanges {
+            let request = PHAssetCollectionChangeRequest.creationRequestForAssetCollection(withTitle: title)
+            let placeholder = request.placeholderForCreatedAssetCollection
+            createdIdentifier.withLock { $0 = placeholder.localIdentifier }
+            if let existingFolder {
+                PHCollectionListChangeRequest(for: existingFolder)?
+                    .addChildCollections([placeholder] as NSArray)
+            } else if let folderTitle {
+                PHCollectionListChangeRequest.creationRequestForCollectionList(withTitle: folderTitle)
+                    .addChildCollections([placeholder] as NSArray)
             }
         }
+        guard let identifier = createdIdentifier.withLock({ $0 }),
+              let collection = PHAssetCollection.fetchAssetCollections(
+                withLocalIdentifiers: [identifier],
+                options: nil
+              ).firstObject else {
+            throw PhotosServiceError.organizeFailed("Could not create album \"\(title)\".")
+        }
+        return collection
     }
 }

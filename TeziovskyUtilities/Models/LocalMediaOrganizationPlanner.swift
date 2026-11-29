@@ -318,7 +318,10 @@ enum LocalMediaOrganizationPlanner {
                 realpath(path, pointer.baseAddress) != nil
             }
         }
-        let existingPath = didResolve ? String(cString: buffer) : existingURL.path
+        let resolved = didResolve
+            ? String(bytes: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, encoding: .utf8)
+            : nil
+        let existingPath = resolved ?? existingURL.path
         let completePath = missingComponents.reduce(URL(fileURLWithPath: existingPath)) {
             $0.appendingPathComponent($1)
         }.standardizedFileURL.path

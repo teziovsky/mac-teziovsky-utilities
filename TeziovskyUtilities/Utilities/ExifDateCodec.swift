@@ -10,7 +10,10 @@ import ImageIO
 /// Pure value logic (no `DateFormatter`), so it is cheap and safe to call concurrently.
 enum ExifDateCodec {
     /// EXIF date fields paired with the offset field that qualifies them.
-    struct Field {
+    ///
+    /// `@unchecked Sendable`: every stored property is an immutable `let` holding an ImageIO key
+    /// constant. `CFString` isn't marked `Sendable`, but these constants are never mutated.
+    struct Field: @unchecked Sendable {
         let dictionary: CFString
         let dateKey: CFString
         let offsetKey: CFString

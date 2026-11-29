@@ -124,23 +124,14 @@ struct PhotosModeView: View {
     @ToolbarContentBuilder
     private var albumNavigationHeader: some ToolbarContent {
         if let album = appState.selectedAlbum {
-            if #available(macOS 26.0, *) {
-                ToolbarItemGroup(placement: .navigation) {
-                    albumBackButton
-                }
-
-                ToolbarItem(placement: .navigation) {
-                    albumTitleHeader(album)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            } else {
-                ToolbarItem(placement: .navigation) {
-                    HStack(spacing: 10) {
-                        albumBackButton
-                        albumTitleHeader(album)
-                    }
-                }
+            ToolbarItemGroup(placement: .navigation) {
+                albumBackButton
             }
+
+            ToolbarItem(placement: .navigation) {
+                albumTitleHeader(album)
+            }
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 

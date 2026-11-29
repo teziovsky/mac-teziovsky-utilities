@@ -96,8 +96,8 @@ On first launch (before Photos access is granted) the app shows a short explaine
 
 ## Requirements
 
-- macOS 14+
-- Xcode 15+
+- macOS 26+
+- Xcode 26+ (Swift 6 language mode)
 - [pnpm](https://pnpm.io) 11 for the scripts in `package.json` (`pnpm run …` is rejected by its `devEngines` check)
 - Photos library access (only for the Export iCloud Photos workflow)
 

@@ -81,10 +81,10 @@ Photos, Organize Local Media, Move to External Drive, Organize Drone Footage) be
 ### Platform constraint (important)
 
 Teziovsky Utilities is a **native macOS SwiftUI app** (imports `SwiftUI`, `AppKit`,
-`Photos`, `Quartz`, `QuickLookUI`; `Package.swift` targets `macOS 14+` and links
+`Photos`, `Quartz`, `QuickLookUI`; `Package.swift` targets `macOS 26+` and links
 macOS-only frameworks). The Cursor Cloud VM is **Linux (Ubuntu x86_64) with no
 Xcode/Swift toolchain**, so the following **cannot** run here and require a macOS
-host with Xcode 15+:
+host with Xcode 26+:
 
 - Build: `npm run build` / `npm run run` (`xcodebuild`), and `swift build` (`swift` is absent and the module links macOS-only frameworks)
 - Tests: `npm run test` (`swift test`) — the test target links the macOS-only app module

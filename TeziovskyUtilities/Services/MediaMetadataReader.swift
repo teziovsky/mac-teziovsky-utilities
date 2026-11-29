@@ -145,17 +145,13 @@ enum MediaMetadataReader {
         return String(format: "%d:%02d", minutes, secs)
     }
 
-    private static let isoFormatter = ISO8601DateFormatter()
-    private static let fractionalISOFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter
-    }()
+    private static let isoStyle = Date.ISO8601FormatStyle()
+    private static let fractionalISOStyle = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 
     private static func parseDateString(_ value: String) -> Date? {
         // ISO 8601 first: it carries its own offset, which a plain EXIF parse would drop.
-        if let date = isoFormatter.date(from: value) { return date }
-        if let date = fractionalISOFormatter.date(from: value) { return date }
+        if let date = try? isoStyle.parse(value) { return date }
+        if let date = try? fractionalISOStyle.parse(value) { return date }
         return ExifDateCodec.date(from: value)
     }
 }

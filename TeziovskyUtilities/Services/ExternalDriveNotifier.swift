@@ -3,9 +3,9 @@ import UserNotifications
 
 /// Posts a local notification. A no-op outside an app bundle (no bundle identifier, or `swift test`),
 /// where `UNUserNotificationCenter` would crash.
+@MainActor
 enum ExternalDriveNotifier {
-    private static let lock = NSLock()
-    nonisolated(unsafe) private static var didRequestAuthorization = false
+    private static var didRequestAuthorization = false
 
     /// True only inside a real `.app`: `swift test` runs inside xctest, which has a bundle identifier but no
     /// app bundle, and the notification center throws there too.
@@ -16,7 +16,7 @@ enum ExternalDriveNotifier {
     /// Asks once per launch, when the first run starts, so the prompt appears while the owner is there.
     static func requestAuthorization() {
         guard canNotify else { return }
-        requestAuthorizationOnce { _ in }
+        Task { _ = await authorizeOnce() }
     }
 
     static func post(title: String, body: String) {
@@ -26,24 +26,18 @@ enum ExternalDriveNotifier {
         content.body = body
         content.sound = .default
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
-        let center = UNUserNotificationCenter.current()
-        let asked = requestAuthorizationOnce { granted in
-            if granted { center.add(request) }
+        Task {
+            guard await authorizeOnce() else { return }
+            try? await UNUserNotificationCenter.current().add(request)
         }
-        if !asked { center.add(request) }
     }
 
-    /// Requests authorization the first time only; returns whether this call asked.
-    @discardableResult
-    private static func requestAuthorizationOnce(then completion: @escaping @Sendable (Bool) -> Void) -> Bool {
-        let shouldRequest = lock.withLock {
-            defer { didRequestAuthorization = true }
-            return !didRequestAuthorization
-        }
-        guard shouldRequest else { return false }
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
-            completion(granted)
-        }
-        return true
+    /// Asks the first time only. Later calls just try to post: the owner may have allowed
+    /// notifications in System Settings since.
+    private static func authorizeOnce() async -> Bool {
+        guard !didRequestAuthorization else { return true }
+        didRequestAuthorization = true
+        let granted = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+        return granted ?? false
     }
 }

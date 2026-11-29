@@ -22,7 +22,7 @@ struct LocalMediaKeptSection: View {
 
     /// The Organize preview's summary line; kept files are named so the section below the
     /// list is noticed.
-    static func previewSummary(moves: Int, scanned: Int, alreadyOrganized: Int, kept: Int) -> String {
+    nonisolated static func previewSummary(moves: Int, scanned: Int, alreadyOrganized: Int, kept: Int) -> String {
         var text = "\(moves) moves planned from \(scanned) supported media files · "
             + "\(alreadyOrganized) already organized"
         if kept > 0 {

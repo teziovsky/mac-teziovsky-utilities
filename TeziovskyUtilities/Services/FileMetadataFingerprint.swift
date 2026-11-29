@@ -84,8 +84,9 @@ struct FileMetadataFingerprint: Equatable, Sendable {
                 if errno == ERANGE { continue }
                 throw POSIXError(currentErrno())
             }
-            let names = buffer[0..<read].split(separator: 0).map { name in
-                String(cString: Array(name) + [0])
+            // Attribute names are UTF-8 on macOS.
+            let names = buffer[0..<read].split(separator: 0).compactMap { name in
+                String(bytes: name.map { UInt8(bitPattern: $0) }, encoding: .utf8)
             }
             var values: [String: Data] = [:]
             for name in names {

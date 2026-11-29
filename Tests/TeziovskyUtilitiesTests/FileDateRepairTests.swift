@@ -253,6 +253,7 @@ final class FileDateRepairScannerTests: XCTestCase {
             try makeRepairCandidate("\(index).jpg")
         }
 
+        let root: URL = root
         let task = Task {
             try await FileDateRepairScanner.scan(
                 directory: root,

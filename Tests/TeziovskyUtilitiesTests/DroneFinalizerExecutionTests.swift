@@ -10,7 +10,8 @@ final class DroneFinalizerExecutionTests: XCTestCase {
     private var export: URL { project.appendingPathComponent("export", isDirectory: true) }
     private var trash: URL { root.appendingPathComponent("Trash", isDirectory: true) }
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
+        try await super.setUp()
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("DroneFinalizerExecution-\(UUID().uuidString)", isDirectory: true)
         for directory in [project.appendingPathComponent("raw"), export, trash] {
@@ -18,7 +19,7 @@ final class DroneFinalizerExecutionTests: XCTestCase {
         }
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         if let root {
             try? FileManager.default.removeItem(at: root)
         }
@@ -188,7 +189,8 @@ final class DroneWorkflowFinalizeNavigationTests: XCTestCase {
     private var root: URL!
     private var project: URL { root.appendingPathComponent("project", isDirectory: true) }
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
+        try await super.setUp()
         root = FileManager.default.temporaryDirectory
             .appendingPathComponent("DroneWorkflowNavigation-\(UUID().uuidString)", isDirectory: true)
         for name in ["raw", "export"] {
@@ -204,7 +206,7 @@ final class DroneWorkflowFinalizeNavigationTests: XCTestCase {
         try Data("graded".utf8).write(to: project.appendingPathComponent("export/clip.mov"))
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         if let root {
             try? FileManager.default.removeItem(at: root)
         }

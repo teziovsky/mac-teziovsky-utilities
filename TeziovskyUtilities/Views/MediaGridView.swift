@@ -263,7 +263,7 @@ private struct SmoothMediaGrid: View, Animatable {
     let onSelect: (String) -> Void
     let onOpen: (String) -> Void
 
-    var animatableData: CGFloat {
+    nonisolated var animatableData: CGFloat {
         get { columnCount }
         set { columnCount = newValue }
     }
@@ -335,7 +335,7 @@ private struct SmoothMediaGrid: View, Animatable {
 private struct AnimatableCellSize: AnimatableModifier {
     var size: CGFloat
 
-    var animatableData: CGFloat {
+    nonisolated var animatableData: CGFloat {
         get { size }
         set { size = newValue }
     }
@@ -349,7 +349,7 @@ private struct AnimatableThumbnailFrame: AnimatableModifier {
     var width: CGFloat
     var height: CGFloat
 
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+    nonisolated var animatableData: AnimatablePair<CGFloat, CGFloat> {
         get { AnimatablePair(width, height) }
         set {
             width = newValue.first

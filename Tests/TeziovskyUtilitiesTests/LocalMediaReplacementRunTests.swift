@@ -38,7 +38,8 @@ final class LocalMediaReplacementRunTests: XCTestCase {
     private var root: URL!
     private var trash: FolderTrash!
 
-    override func setUpWithError() throws {
+    override func setUp() async throws {
+        try await super.setUp()
         base = FileManager.default.temporaryDirectory
             .appendingPathComponent("LocalMediaReplacementRunTests-\(UUID().uuidString)", isDirectory: true)
         root = base.appendingPathComponent("media", isDirectory: true)
@@ -46,7 +47,7 @@ final class LocalMediaReplacementRunTests: XCTestCase {
         trash = try FolderTrash(folder: base.appendingPathComponent("trash", isDirectory: true))
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         if let base { try? FileManager.default.removeItem(at: base) }
     }
 

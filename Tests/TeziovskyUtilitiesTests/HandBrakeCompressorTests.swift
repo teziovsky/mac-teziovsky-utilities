@@ -28,11 +28,13 @@ final class HandBrakeCompressorProcessTests: XCTestCase {
         printf 'encoded' > "$out"
         """)
 
+        let input = input
+        let output = output
         try await withTimeout(seconds: 10) {
             try await HandBrakeCompressor.compress(
                 cliURL: cli,
-                inputURL: self.input,
-                outputURL: self.output,
+                inputURL: input,
+                outputURL: output,
                 preset: "Fast 1080p30"
             )
         }
@@ -66,11 +68,13 @@ final class HandBrakeCompressorProcessTests: XCTestCase {
         """)
 
         let started = Date()
+        let input = input
+        let output = output
         let task = Task {
             try await HandBrakeCompressor.compress(
                 cliURL: cli,
-                inputURL: self.input,
-                outputURL: self.output,
+                inputURL: input,
+                outputURL: output,
                 preset: "P"
             )
         }

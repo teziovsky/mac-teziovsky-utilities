@@ -55,45 +55,28 @@ extension View {
             .contentShape(RoundedRectangle(cornerRadius: AlbumListRowStyle.cornerRadius))
     }
 
-    /// Applies a Liquid Glass surface (macOS 26+) with a material fallback on earlier systems.
-    @ViewBuilder
+    /// Applies a Liquid Glass surface.
     func liquidGlassCard(cornerRadius: CGFloat = 16, interactive: Bool = false) -> some View {
-        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-        if #available(macOS 26.0, *) {
-            glassEffect(interactive ? .regular.interactive() : .regular, in: shape)
-        } else {
-            background(shape.fill(.regularMaterial))
-                .overlay(shape.strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
-                .clipShape(shape)
-        }
+        glassEffect(
+            interactive ? .regular.interactive() : .regular,
+            in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        )
     }
 }
 
 extension View {
-    /// A rounded "pill" action button matching the app's Liquid Glass look, complete with the
-    /// system focus ring. Uses the macOS 26 glass button styles, with a bordered fallback.
+    /// A rounded "pill" action button in the Liquid Glass style, complete with the system
+    /// focus ring.
     @ViewBuilder
     func pillActionButton(prominent: Bool = false) -> some View {
-        if #available(macOS 26.0, *) {
-            if prominent {
-                buttonStyle(.glassProminent)
-                    .controlSize(.large)
-                    .buttonBorderShape(.capsule)
-            } else {
-                buttonStyle(.glass)
-                    .controlSize(.large)
-                    .buttonBorderShape(.capsule)
-            }
+        if prominent {
+            buttonStyle(.glassProminent)
+                .controlSize(.large)
+                .buttonBorderShape(.capsule)
         } else {
-            if prominent {
-                buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                    .buttonBorderShape(.capsule)
-            } else {
-                buttonStyle(.bordered)
-                    .controlSize(.large)
-                    .buttonBorderShape(.capsule)
-            }
+            buttonStyle(.glass)
+                .controlSize(.large)
+                .buttonBorderShape(.capsule)
         }
     }
 }

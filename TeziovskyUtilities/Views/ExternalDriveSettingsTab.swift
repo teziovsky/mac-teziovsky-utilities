@@ -8,19 +8,19 @@ struct ExternalDriveSettingsTab: View {
 
     var body: some View {
         Form {
-            Section("Folders") {
+            Section {
                 folderRow("Source folder", path: sourcePath, role: .source)
                 folderRow("Drive folder", path: drivePath, role: .destination)
+            } header: {
+                Text("Folders")
+            } footer: {
                 Text(
                     "Files move from the source folder to the same relative path on the drive. "
                         + "Originals go to the Trash only after the copy is verified."
                 )
-                .font(AlbumListRowStyle.detailFont)
-                .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .padding()
         // Bookmarks resolve here, not in `body`: resolving can re-store a stale bookmark.
         .onAppear(perform: reload)
     }

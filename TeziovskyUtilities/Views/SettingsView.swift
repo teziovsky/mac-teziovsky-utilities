@@ -23,66 +23,23 @@ struct SettingsView: View {
     @State private var localVideoOutputContainer = AppSettings.localVideoOutputContainer
     @State private var localVideoCodec = AppSettings.localVideoCodec
 
+    @AppStorage("settingsSelectedPane") private var selectedPane: SettingsPane = .photos
+
     var body: some View {
-        TabView {
-            PhotosSettingsTab(
-                excludedSuffix: persisted($excludedSuffix) { AppSettings.excludedAlbumSuffix = $0 },
-                doneAlbumsFolderName: persisted($doneAlbumsFolderName) { AppSettings.doneAlbumsFolderName = $0 },
-                omittedAlbumIDs: $omittedAlbumIDs,
-                organizeByYearEnabled: persisted($organizeByYearEnabled) { AppSettings.organizeByYearEnabled = $0 }
-            )
-            .tabItem {
-                Label("Photos", systemImage: "photo.on.rectangle.angled")
+        // Laid out like System Settings: a sidebar of panes, each with its icon on a colored
+        // tile, and the selected pane as a grouped form.
+        NavigationSplitView {
+            List(SettingsPane.allCases, selection: paneSelection) { pane in
+                SettingsPaneLabel(pane: pane)
+                    .tag(pane)
             }
-
-            LocalPhotosSettingsTab(
-                extensions: persisted($localMediaExtensions) { AppSettings.localMediaExtensions = $0 },
-                convertHEIC: persisted($convertHEIC) { AppSettings.localConvertHEIC = $0 },
-                convertLegacyVideos: persisted($convertLegacyVideos) { AppSettings.localConvertLegacyVideos = $0 },
-                keepOriginalsAfterConversion: persisted($keepOriginalsAfterConversion) {
-                    AppSettings.localKeepOriginalsAfterConversion = $0
-                },
-                videoOutputContainer: persisted($localVideoOutputContainer) {
-                    AppSettings.localVideoOutputContainer = $0
-                },
-                videoCodec: persisted($localVideoCodec) { AppSettings.localVideoCodec = $0 }
-            )
-                .tabItem {
-                    Label("Local Media", systemImage: "folder.badge.gearshape")
-                }
-
-            ExternalDriveSettingsTab()
-                .tabItem {
-                    Label("External Drive", systemImage: "externaldrive")
-                }
-
-            DroneSettingsTab(
-                compressedSuffix: persisted($droneCompressedSuffix) { AppSettings.droneCompressedSuffix = $0 },
-                rawDirectoryName: persisted($droneRawDirectoryName) { AppSettings.droneRawDirectoryName = $0 },
-                exportDirectoryName: persisted($droneExportDirectoryName) { AppSettings.droneExportDirectoryName = $0 },
-                verticalDirectoryName: persisted($droneVerticalDirectoryName) {
-                    AppSettings.droneVerticalDirectoryName = $0
-                },
-                horizontalDirectoryName: persisted($droneHorizontalDirectoryName) {
-                    AppSettings.droneHorizontalDirectoryName = $0
-                },
-                handBrakeCLIPath: persisted($droneHandBrakeCLIPath) { AppSettings.droneHandBrakeCLIPath = $0 },
-                resolveAppPath: persisted($droneResolveAppPath) { AppSettings.droneResolveAppPath = $0 },
-                handBrakeOutputExtension: persisted($droneHandBrakeOutputExtension) {
-                    AppSettings.droneHandBrakeOutputExtension = $0
-                },
-                keepRawAfterFinalize: persisted($droneKeepRawAfterFinalize) {
-                    AppSettings.droneKeepRawAfterFinalize = $0
-                },
-                preserveOrientationOnFlatten: persisted($dronePreserveOrientationOnFlatten) {
-                    AppSettings.dronePreserveOrientationOnFlatten = $0
-                }
-            )
-            .tabItem {
-                Label("Drone", systemImage: "airplane")
-            }
+            .navigationSplitViewColumnWidth(min: 200, ideal: 215, max: 260)
+            .toolbar(removing: .sidebarToggle)
+        } detail: {
+            paneContent
+                .navigationTitle(selectedPane.title)
         }
-        .frame(width: 520, height: 640)
+        .frame(minWidth: 700, idealWidth: 715, minHeight: 460, idealHeight: 620)
         .onAppear {
             excludedSuffix = AppSettings.excludedAlbumSuffix
             doneAlbumsFolderName = AppSettings.doneAlbumsFolderName
@@ -114,6 +71,62 @@ struct SettingsView: View {
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled else { return }
             await appState.photosService.reloadAlbums()
+        }
+    }
+
+    /// A sidebar selection is never cleared: clicking empty space keeps the current pane.
+    private var paneSelection: Binding<SettingsPane?> {
+        Binding(get: { selectedPane }, set: { if let pane = $0 { selectedPane = pane } })
+    }
+
+    @ViewBuilder
+    private var paneContent: some View {
+        switch selectedPane {
+        case .photos:
+            PhotosSettingsTab(
+                excludedSuffix: persisted($excludedSuffix) { AppSettings.excludedAlbumSuffix = $0 },
+                doneAlbumsFolderName: persisted($doneAlbumsFolderName) { AppSettings.doneAlbumsFolderName = $0 },
+                omittedAlbumIDs: $omittedAlbumIDs,
+                organizeByYearEnabled: persisted($organizeByYearEnabled) { AppSettings.organizeByYearEnabled = $0 }
+            )
+        case .localMedia:
+            LocalPhotosSettingsTab(
+                extensions: persisted($localMediaExtensions) { AppSettings.localMediaExtensions = $0 },
+                convertHEIC: persisted($convertHEIC) { AppSettings.localConvertHEIC = $0 },
+                convertLegacyVideos: persisted($convertLegacyVideos) { AppSettings.localConvertLegacyVideos = $0 },
+                keepOriginalsAfterConversion: persisted($keepOriginalsAfterConversion) {
+                    AppSettings.localKeepOriginalsAfterConversion = $0
+                },
+                videoOutputContainer: persisted($localVideoOutputContainer) {
+                    AppSettings.localVideoOutputContainer = $0
+                },
+                videoCodec: persisted($localVideoCodec) { AppSettings.localVideoCodec = $0 }
+            )
+        case .externalDrive:
+            ExternalDriveSettingsTab()
+        case .drone:
+            DroneSettingsTab(
+                compressedSuffix: persisted($droneCompressedSuffix) { AppSettings.droneCompressedSuffix = $0 },
+                rawDirectoryName: persisted($droneRawDirectoryName) { AppSettings.droneRawDirectoryName = $0 },
+                exportDirectoryName: persisted($droneExportDirectoryName) { AppSettings.droneExportDirectoryName = $0 },
+                verticalDirectoryName: persisted($droneVerticalDirectoryName) {
+                    AppSettings.droneVerticalDirectoryName = $0
+                },
+                horizontalDirectoryName: persisted($droneHorizontalDirectoryName) {
+                    AppSettings.droneHorizontalDirectoryName = $0
+                },
+                handBrakeCLIPath: persisted($droneHandBrakeCLIPath) { AppSettings.droneHandBrakeCLIPath = $0 },
+                resolveAppPath: persisted($droneResolveAppPath) { AppSettings.droneResolveAppPath = $0 },
+                handBrakeOutputExtension: persisted($droneHandBrakeOutputExtension) {
+                    AppSettings.droneHandBrakeOutputExtension = $0
+                },
+                keepRawAfterFinalize: persisted($droneKeepRawAfterFinalize) {
+                    AppSettings.droneKeepRawAfterFinalize = $0
+                },
+                preserveOrientationOnFlatten: persisted($dronePreserveOrientationOnFlatten) {
+                    AppSettings.dronePreserveOrientationOnFlatten = $0
+                }
+            )
         }
     }
 
@@ -169,11 +182,11 @@ private struct LocalPhotosSettingsTab: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("Media conversion") {
+            Section {
                 Toggle("Convert HEIC/HEIF images to JPEG", isOn: $convertHEIC)
                 Toggle("Convert legacy or unsupported videos", isOn: $convertLegacyVideos)
                 Toggle("Keep original files after conversion", isOn: $keepOriginalsAfterConversion)
-                    .help("When off, an original is removed only after its converted file is verified.")
+                    .help("When off, an original moves to the Trash once its converted copy fully checks out.")
                 Picker("Legacy video output", selection: $videoOutputContainer) {
                     ForEach(LocalVideoOutputContainer.allCases, id: \.self) { container in
                         Text(container.label).tag(container)
@@ -186,12 +199,16 @@ private struct LocalPhotosSettingsTab: View {
                     }
                 }
                 .disabled(!convertLegacyVideos)
+
+            } header: {
+
+                Text("Media conversion")
+
+            } footer: {
                 Text(
                     "HEIC images are converted to JPEG at maximum quality. Legacy or unsupported "
                         + "videos are re-encoded at the highest available quality."
                 )
-                    .font(AlbumListRowStyle.detailFont)
-                    .foregroundStyle(.secondary)
             }
 
             Section("Organization") {
@@ -204,7 +221,6 @@ private struct LocalPhotosSettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding()
     }
 }
 
@@ -399,7 +415,7 @@ private struct DroneSettingsTab: View {
                 )
             }
 
-            Section("Compressed files") {
+            Section {
                 TextField("Compressed suffix", text: $compressedSuffix)
                     .help("Suffix added to HandBrake outputs; removed during finalize.")
                 Picker("Output extension", selection: $handBrakeOutputExtension) {
@@ -409,25 +425,32 @@ private struct DroneSettingsTab: View {
                 }
                 .pickerStyle(.menu)
                 .help("Container extension for HandBrake outputs.")
+
+            } header: {
+
+                Text("Compressed files")
+
+            } footer: {
                 Text("Defaults: _COMPRESSED, mp4")
-                    .font(AlbumListRowStyle.detailFont)
-                    .foregroundStyle(.secondary)
             }
 
-            Section("Project folders") {
+            Section {
                 TextField("Raw folder name", text: $rawDirectoryName)
                 TextField("Export folder name", text: $exportDirectoryName)
                 TextField("Vertical subfolder", text: $verticalDirectoryName)
                 TextField("Horizontal subfolder", text: $horizontalDirectoryName)
                 Toggle("Keep raw/ after finalize", isOn: $keepRawAfterFinalize)
                 Toggle("Preserve vertical/horizontal after flatten", isOn: $preserveOrientationOnFlatten)
+
+            } header: {
+
+                Text("Project folders")
+
+            } footer: {
                 Text("Defaults: raw, export, vertical, horizontal")
-                    .font(AlbumListRowStyle.detailFont)
-                    .foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
-        .padding()
     }
 }
 
@@ -448,36 +471,41 @@ private struct PhotosSettingsTab: View {
 
     var body: some View {
         Form {
-            Section("Organize export") {
+            Section {
                 Toggle("Organize into year folders", isOn: $organizeByYearEnabled)
                     .help(
                         "When enabled, exports into year subfolders "
                             + "unless the chosen folder name already contains a year."
                     )
+            } header: {
+                Text("Organize export")
+            } footer: {
                 Text(
                     "When on, photos are placed in a YEAR subfolder based on creation date. "
                         + "If the export folder name already contains a year (e.g. 2026 or 2026_10_test), "
                         + "all items go directly into that folder. "
                         + "When off, everything exports flat into the chosen folder."
                 )
-                .font(AlbumListRowStyle.detailFont)
-                .foregroundStyle(.secondary)
             }
 
-            Section("Exported files") {
+            Section {
                 Toggle("Export edited versions when available", isOn: $exportEditedVersions)
                     .help("When off, the unmodified original is exported even if the photo was edited.")
                 Toggle("Include Live Photo videos and RAW originals", isOn: $exportCompanionFiles)
                     .help("Saved next to the photo with the same name, e.g. IMG_0001.HEIC + IMG_0001.MOV.")
+
+            } header: {
+
+                Text("Exported files")
+
+            } footer: {
                 Text(
                     "Files are written exactly as stored in Photos; only Finder Created and Modified "
                         + "dates are set."
                 )
-                .font(AlbumListRowStyle.detailFont)
-                .foregroundStyle(.secondary)
             }
 
-            Section("Album list") {
+            Section {
                 TextField("Excluded album suffix", text: $excludedSuffix)
                     .help("Albums whose names end with this suffix are hidden from the list.")
                 Text("Default: _zgrane")
@@ -485,13 +513,17 @@ private struct PhotosSettingsTab: View {
                     .foregroundStyle(.secondary)
                 TextField("Folder for done albums", text: $doneAlbumsFolderName)
                     .help("New albums with the suffix are created inside this Photos folder.")
+
+            } header: {
+
+                Text("Album list")
+
+            } footer: {
                 Text(
                     "New done albums are created in this folder; it is created if missing. "
                         + "Existing albums are not moved. Leave blank to keep new albums at the top level. "
                         + "Default: _zgrane"
                 )
-                .font(AlbumListRowStyle.detailFont)
-                .foregroundStyle(.secondary)
             }
 
             Section("Omit from Organize") {
@@ -503,7 +535,6 @@ private struct PhotosSettingsTab: View {
             }
         }
         .formStyle(.grouped)
-        .padding()
         .onAppear { loadAlbumsIfNeeded() }
     }
 

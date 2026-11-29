@@ -153,7 +153,7 @@ struct LocalPhotosModeView: View {
                 Button(service.cancellationMessage == nil ? "Cancel" : "Cancelling…", role: .cancel) {
                     service.cancel()
                 }
-                .buttonStyle(.bordered)
+                .pillActionButton()
                 .disabled(service.cancellationMessage != nil)
             }
         }

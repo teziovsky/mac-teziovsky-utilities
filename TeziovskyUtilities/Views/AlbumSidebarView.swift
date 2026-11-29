@@ -28,7 +28,8 @@ struct AlbumSidebarView: View {
                     .foregroundStyle(.red)
                     .padding(8)
                     .frame(maxWidth: .infinity)
-                    .background(.regularMaterial)
+                    .liquidGlassCard(cornerRadius: 10)
+                    .padding(6)
             }
         }
     }

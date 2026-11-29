@@ -68,7 +68,6 @@ private struct CommandNoticeBanner: View {
             .padding(.vertical, 11)
             .frame(maxWidth: 560)
             .liquidGlassCard(cornerRadius: 14)
-            .shadow(color: .black.opacity(0.18), radius: 12, y: 4)
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(.plain)

@@ -83,7 +83,7 @@ struct PhotosModeView: View {
                     Button("Organize") {
                         appState.run(.organize)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.glassProminent)
                     .disabled(
                         appState.mediaItems.isEmpty
                             || appState.organizeExporter.isRunning

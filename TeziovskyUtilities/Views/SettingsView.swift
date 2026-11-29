@@ -39,7 +39,7 @@ struct SettingsView: View {
             paneContent
                 .navigationTitle(selectedPane.title)
         }
-        .frame(minWidth: 700, idealWidth: 715, minHeight: 460, idealHeight: 620)
+        .frame(minWidth: 715, idealWidth: 760, minHeight: 600, idealHeight: 680)
         .onAppear {
             excludedSuffix = AppSettings.excludedAlbumSuffix
             doneAlbumsFolderName = AppSettings.doneAlbumsFolderName

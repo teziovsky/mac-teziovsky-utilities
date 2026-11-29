@@ -79,7 +79,7 @@ struct DroneModeView: View {
             }
         }
         .padding(24)
-        .frame(maxWidth: 820, alignment: .leading)
+        .frame(maxWidth: 1_000, alignment: .leading)
         .frame(maxWidth: .infinity)
     }
 
@@ -154,10 +154,10 @@ struct DroneModeView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
-                Button(workflow.hasProject ? "Change" : "Choose") {
+                Button(workflow.hasProject ? "Change…" : "Choose…") {
                     appState.run(.openFolder)
                 }
-                .pillActionButton()
+                .pillActionButton(prominent: !workflow.hasProject)
                 .help("Choose the drone project folder (⌘O)")
             }
         }

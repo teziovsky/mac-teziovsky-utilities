@@ -86,10 +86,7 @@ struct LocalPhotosModeView: View {
             Text(AppBranding.localPhotosModeSubtitle)
                 .font(.body)
                 .foregroundStyle(.secondary)
-            Text(
-                "Review every proposed change first. Convert legacy media, repair dates, then organize "
-                    + "each parent folder into YYYY directories with videos under YYYY/_Filmy."
-            )
+            Text("Every change is previewed before anything moves. Videos go under YYYY/_Filmy.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
         }
@@ -114,7 +111,7 @@ struct LocalPhotosModeView: View {
                     }
                 }
                 Spacer(minLength: 12)
-                Button(service.directory == nil ? "Choose & Scan" : "Change & Rescan") {
+                Button(service.directory == nil ? "Choose & Scan…" : "Change & Rescan…") {
                     appState.run(.openFolder)
                 }
                 .pillActionButton(prominent: service.directory == nil)

@@ -7,8 +7,11 @@ final class ExportDirectoryAccess {
     func beginAccess() -> URL? {
         endAccess()
         guard let url = AppSettings.resolveExportDirectory() else { return nil }
-        _ = url.startAccessingSecurityScopedResource()
-        accessedURL = url
+        // Stop is only allowed after a start that succeeded: an unbalanced stop can revoke
+        // access that other code still relies on.
+        if url.startAccessingSecurityScopedResource() {
+            accessedURL = url
+        }
         return url
     }
 

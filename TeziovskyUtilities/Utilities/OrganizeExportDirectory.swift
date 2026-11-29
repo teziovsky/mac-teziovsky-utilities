@@ -14,7 +14,9 @@ enum OrganizeExportDirectory {
         guard organizeByYearEnabled, !nameContainsYear(selectedDirectoryName) else {
             return base
         }
-        let year = Calendar.current.component(.year, from: creationDate)
+        // Gregorian like the rest of the app: a Buddhist or Japanese system calendar would
+        // otherwise turn 2024 into "2567" or "6".
+        let year = Calendar(identifier: .gregorian).component(.year, from: creationDate)
         return base.appendingPathComponent(String(year), isDirectory: true)
     }
 }

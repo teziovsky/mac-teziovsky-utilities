@@ -912,6 +912,9 @@ extension LocalPhotosService {
 /// Performs one date repair: backup, metadata rewrite, verification and rollback. Kept out of
 /// the main-actor service so copying, ImageIO rewrites and attribute writes never block the UI.
 enum FileDateRepairExecutor {
+    /// Puts the backup back in place of the file and restores its Finder dates.
+    typealias BackupRestore = (_ backup: URL, _ file: URL, _ created: Date, _ modified: Date) throws -> Void
+
     static func repair(_ item: FileDateRepairItem) async throws {
         let isVideo = MediaFileClassifier.isVideo(item.fileURL.lastPathComponent)
         let before = try await MediaMetadataReader.readDateEvidence(url: item.fileURL, isVideo: isVideo)
@@ -944,11 +947,12 @@ enum FileDateRepairExecutor {
             before,
             target: item.proposedDate
         )
-        let backupURL = try makeBackup(of: item.fileURL)
-        defer { try? FileManager.default.removeItem(at: backupURL) }
-
         try Task.checkCancellation()
-        do {
+        try await withBackup(
+            of: item.fileURL,
+            created: item.currentCreationDate,
+            modified: originalModification
+        ) {
             try await synchronizeEmbeddedDates(
                 for: item,
                 isVideo: isVideo,
@@ -975,25 +979,41 @@ enum FileDateRepairExecutor {
                     userInfo: [NSLocalizedDescriptionKey: failure.message]
                 )
             }
+        }
+    }
+
+    /// Runs `change` against `fileURL` with a backup copy beside it. When `change` throws, the
+    /// backup is put back with the given Finder dates. The backup is removed only once the file
+    /// is either changed successfully or restored; if the rollback fails too, the backup is the
+    /// only untouched copy left, so it stays and the error names it.
+    static func withBackup(
+        of fileURL: URL,
+        created: Date,
+        modified: Date,
+        restoreBackup: BackupRestore = FileDateRepairExecutor.restoreBackup,
+        _ change: () async throws -> Void
+    ) async throws {
+        let backupURL = try makeBackup(of: fileURL)
+        do {
+            try await change()
         } catch {
             do {
-                try restoreBackup(
-                    backupURL,
-                    to: item.fileURL,
-                    created: item.currentCreationDate,
-                    modified: originalModification
-                )
+                try restoreBackup(backupURL, fileURL, created, modified)
             } catch let rollbackError {
                 throw CocoaError(
                     .fileWriteUnknown,
                     userInfo: [
                         NSLocalizedDescriptionKey:
-                            "\(error.localizedDescription) Rollback also failed: \(rollbackError.localizedDescription)"
+                            "\(error.localizedDescription) Rollback also failed: "
+                            + "\(rollbackError.localizedDescription) The original is kept as "
+                            + "\"\(backupURL.lastPathComponent)\" in the same folder."
                     ]
                 )
             }
+            try? FileManager.default.removeItem(at: backupURL)
             throw error
         }
+        try? FileManager.default.removeItem(at: backupURL)
     }
 
     private static func synchronizeEmbeddedDates(
@@ -1023,17 +1043,18 @@ enum FileDateRepairExecutor {
         return backupURL
     }
 
-    private static func restoreBackup(
+    static func restoreBackup(
         _ backupURL: URL,
         to fileURL: URL,
         created: Date,
         modified: Date
     ) throws {
-        let fileManager = FileManager.default
-        if fileManager.fileExists(atPath: fileURL.path) {
-            try fileManager.removeItem(at: fileURL)
-        }
-        try fileManager.moveItem(at: backupURL, to: fileURL)
+        // Swaps the files in one step, so a failure never leaves neither copy in place.
+        _ = try FileManager.default.replaceItemAt(
+            fileURL,
+            withItemAt: backupURL,
+            options: .usingNewMetadataOnly
+        )
         try FileDatePreservation.restoreFileDates(
             created: created,
             modified: modified,

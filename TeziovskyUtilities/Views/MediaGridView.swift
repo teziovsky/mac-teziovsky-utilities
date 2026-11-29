@@ -33,7 +33,9 @@ struct MediaGridView: View {
             ContentUnavailableView("Could Not Load Media", systemImage: "exclamationmark.triangle", description: Text(error))
         } else if appState.mediaItems.isEmpty {
             ContentUnavailableView("No Media", systemImage: "photo", description: Text("This album has no photos or videos."))
-        } else {
+        } else if let album = appState.selectedAlbum {
+            // Bound here, not force-unwrapped: when an album closes, SwiftUI can re-evaluate
+            // this content before the parent removes the grid, while `selectedAlbum` is nil.
             GeometryReader { geometry in
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -42,7 +44,7 @@ struct MediaGridView: View {
                             availableWidth: geometry.size.width,
                             spacing: cellSpacing,
                             items: appState.mediaItems,
-                            selectedAlbum: appState.selectedAlbum!,
+                            selectedAlbum: album,
                             selectedMediaID: appState.selectedMediaID,
                             displayMode: appState.thumbnailDisplayMode,
                             assetForItem: { appState.asset(for: $0) },
@@ -89,7 +91,7 @@ struct MediaGridView: View {
                     }
                 }
             }
-            .id(appState.selectedAlbum?.id)
+            .id(album.id)
         }
     }
 

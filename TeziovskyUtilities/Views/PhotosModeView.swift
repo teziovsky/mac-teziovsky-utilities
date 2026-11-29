@@ -1,9 +1,10 @@
 import SwiftUI
 
 struct PhotosModeView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
 
     var body: some View {
+        @Bindable var appState = appState
         NavigationSplitView(columnVisibility: $appState.columnVisibility) {
             AlbumSidebarView()
         } detail: {
@@ -94,7 +95,7 @@ struct PhotosModeView: View {
         }
         .sheet(isPresented: $appState.showOrganizeSheet) {
             OrganizeProgressView()
-                .environmentObject(appState)
+                .environment(appState)
         }
         .alert("Quick Look Failed", isPresented: quickLookErrorBinding) {
             Button("OK", role: .cancel) {

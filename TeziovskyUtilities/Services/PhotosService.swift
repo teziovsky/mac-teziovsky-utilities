@@ -31,16 +31,18 @@ enum PhotosServiceError: LocalizedError, Sendable {
 }
 
 @MainActor
-final class PhotosService: NSObject, ObservableObject {
-    @Published private(set) var authorizationState: PhotosAuthorizationState = .notDetermined
-    @Published private(set) var albums: [PhotoAlbum] = []
-    @Published private(set) var isLoadingAlbums = false
-    @Published var errorMessage: String?
+@Observable
+final class PhotosService: NSObject {
+    private(set) var authorizationState: PhotosAuthorizationState = .notDetermined
+    private(set) var albums: [PhotoAlbum] = []
+    private(set) var isLoadingAlbums = false
+    var errorMessage: String?
 
     private var changeObserverRegistered = false
     /// Counted so overlapping Organize runs (cancel + restart) cannot end each other's deferral.
     private var albumReloadDeferrals = 0
     private var albumIdentifiersByTitle: [String: String] = [:]
+    @ObservationIgnored
     private var pendingLibraryReload: Task<Void, Never>?
 
     override init() {

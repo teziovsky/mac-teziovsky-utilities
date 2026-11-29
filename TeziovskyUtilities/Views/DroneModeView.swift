@@ -2,10 +2,10 @@ import AppKit
 import SwiftUI
 
 struct DroneModeView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @State private var pendingDestructiveStep: DroneFinalizeStep?
 
-    @ObservedObject var workflow: DroneWorkflowCoordinator
+    var workflow: DroneWorkflowCoordinator
     private var finalizer: DroneFinalizer { workflow.finalizer }
     private var config: DroneFinalizeConfig { AppSettings.droneFinalizeConfig }
 

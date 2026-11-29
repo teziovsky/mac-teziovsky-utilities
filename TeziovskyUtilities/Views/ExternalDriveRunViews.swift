@@ -4,7 +4,7 @@ import SwiftUI
 // MARK: - Moving
 
 struct ExternalDriveMovingCard: View {
-    @ObservedObject var service: ExternalDriveTransferService
+    var service: ExternalDriveTransferService
 
     private var progress: ExternalDriveProgress { service.progress }
 
@@ -60,8 +60,8 @@ struct ExternalDriveMovingCard: View {
 // MARK: - Summary
 
 struct ExternalDriveSummaryCard: View {
-    @EnvironmentObject private var appState: AppState
-    @ObservedObject var service: ExternalDriveTransferService
+    @Environment(AppState.self) private var appState
+    var service: ExternalDriveTransferService
 
     private var name: String { service.destinationName }
 

@@ -1,31 +1,29 @@
 import Foundation
 
 @MainActor
-final class DroneFinalizer: ObservableObject {
-    /// A single reversible filesystem change recorded so a step can be undone.
-    private enum ReversibleOp {
-        case restoreFile(target: URL, backup: URL)
-        case restoreDates(url: URL, creation: Date?, modification: Date?)
-        case move(from: URL, to: URL)
-        case untrash(original: URL, trashed: URL)
-    }
-
+@Observable
+final class DroneFinalizer {
     private struct StepRecord {
         let step: DroneFinalizeStep
-        let ops: [ReversibleOp]
+        let ops: [DroneReversibleOp]
         /// An undo of this step already ran and failed part way; `ops` is what's left.
         var isPartiallyUndone = false
     }
 
-    @Published private(set) var step: DroneFinalizeStep = .merge
-    @Published private(set) var plan: DroneFinalizePlan?
-    @Published private(set) var pairMetadata: [DronePairMetadata] = []
-    @Published private(set) var previewError: String?
-    @Published private(set) var isRunning = false
-    @Published private(set) var statusMessage: String?
-    @Published private(set) var failures: [OrganizeFailure] = []
-    @Published private(set) var canUndo = false
-    @Published private(set) var projectDirectoryPath: String?
+    private(set) var step: DroneFinalizeStep = .merge {
+        didSet { onStepChange?(step) }
+    }
+    /// Called after every step change, e.g. so the workflow can follow the last step.
+    @ObservationIgnored
+    var onStepChange: ((DroneFinalizeStep) -> Void)?
+    private(set) var plan: DroneFinalizePlan?
+    private(set) var pairMetadata: [DronePairMetadata] = []
+    private(set) var previewError: String?
+    private(set) var isRunning = false
+    private(set) var statusMessage: String?
+    private(set) var failures: [OrganizeFailure] = []
+    private(set) var canUndo = false
+    private(set) var projectDirectoryPath: String?
 
     private(set) var config: DroneFinalizeConfig = .default
     private var projectDirectory: URL?
@@ -158,7 +156,7 @@ final class DroneFinalizer: ObservableObject {
         let exportDir = project.appendingPathComponent(config.exportDirectoryName, isDirectory: true)
 
         run { [self] in
-            var ops: [ReversibleOp] = []
+            var ops: [DroneReversibleOp] = []
             var issues: [OrganizeFailure] = []
             let fileManager = FileManager.default
 
@@ -201,7 +199,7 @@ final class DroneFinalizer: ObservableObject {
         let exportDir = project.appendingPathComponent(config.exportDirectoryName, isDirectory: true)
 
         run { [self] in
-            var ops: [ReversibleOp] = []
+            var ops: [DroneReversibleOp] = []
             var issues: [OrganizeFailure] = []
             let fileManager = FileManager.default
 
@@ -250,7 +248,7 @@ final class DroneFinalizer: ObservableObject {
         let rawDir = project.appendingPathComponent(config.rawDirectoryName, isDirectory: true)
 
         run { [self] in
-            var ops: [ReversibleOp] = []
+            var ops: [DroneReversibleOp] = []
             var issues: [OrganizeFailure] = []
             let fileManager = FileManager.default
 
@@ -298,7 +296,7 @@ final class DroneFinalizer: ObservableObject {
     /// conflicts, failed moves) was never shown as "will be deleted", so the folder is kept.
     private func trashExportDirectoryIfEmpty(
         _ exportDir: URL,
-        ops: inout [ReversibleOp],
+        ops: inout [DroneReversibleOp],
         issues: inout [OrganizeFailure],
         fileManager: FileManager
     ) {
@@ -350,10 +348,10 @@ final class DroneFinalizer: ObservableObject {
 
         run { [self] in
             var issues: [OrganizeFailure] = []
-            var failedOps: [ReversibleOp] = []
+            var failedOps: [DroneReversibleOp] = []
             for op in record.ops.reversed() {
                 do {
-                    try await reverse(op)
+                    try await op.reverse()
                 } catch {
                     failedOps.insert(op, at: 0)
                     issues.append(OrganizeFailure(filename: "", message: "Could not undo: \(error.localizedDescription)"))
@@ -373,28 +371,6 @@ final class DroneFinalizer: ObservableObject {
             statusMessage = "Reverted \(record.step.shortTitle)."
             step = record.step
             if step == .merge { loadMetadata() }
-        }
-    }
-
-    private func reverse(_ op: ReversibleOp) async throws {
-        let fileManager = FileManager.default
-        switch op {
-        case let .restoreFile(target, backup):
-            // The backup stays until the step's backups are cleaned up.
-            try await FileReplacement.replace(target, withCopyOf: backup)
-        case let .restoreDates(url, creation, modification):
-            var attributes: [FileAttributeKey: Any] = [:]
-            if let creation { attributes[.creationDate] = creation }
-            if let modification { attributes[.modificationDate] = modification }
-            if !attributes.isEmpty {
-                try fileManager.setAttributes(attributes, ofItemAtPath: url.path)
-            }
-        case let .move(from, to):
-            try ensureParentExists(of: from, fileManager: fileManager)
-            try fileManager.moveItem(at: to, to: from)
-        case let .untrash(original, trashed):
-            try ensureParentExists(of: original, fileManager: fileManager)
-            try fileManager.moveItem(at: trashed, to: original)
         }
     }
 
@@ -419,7 +395,7 @@ final class DroneFinalizer: ObservableObject {
         step = next
     }
 
-    private func pushUndo(step: DroneFinalizeStep, ops: [ReversibleOp]) {
+    private func pushUndo(step: DroneFinalizeStep, ops: [DroneReversibleOp]) {
         undoStack.append(StepRecord(step: step, ops: ops))
         canUndo = true
     }
@@ -456,10 +432,7 @@ final class DroneFinalizer: ObservableObject {
     }
 
     private func ensureParentExists(of url: URL, fileManager: FileManager) throws {
-        let parent = url.deletingLastPathComponent()
-        if !fileManager.fileExists(atPath: parent.path) {
-            try fileManager.createDirectory(at: parent, withIntermediateDirectories: true)
-        }
+        try DroneReversibleOp.ensureParentExists(of: url, fileManager: fileManager)
     }
 
     private func isDirectory(_ url: URL) -> Bool {

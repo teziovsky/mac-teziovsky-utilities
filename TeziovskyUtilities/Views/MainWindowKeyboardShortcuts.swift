@@ -9,7 +9,7 @@ import SwiftUI
 /// - ⌘↓ / ⌘↑: switch albums, bound only while Export iCloud Photos is open (it has no text
 ///   fields), so the keys keep moving the caret in text fields everywhere else.
 struct MainWindowKeyboardShortcuts: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         Group {

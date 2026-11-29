@@ -3,7 +3,7 @@ import SwiftUI
 /// Originals that an earlier "keep originals" conversion left next to their converted copy.
 /// Replacing trashes each ticked original and gives its copy the original's name.
 struct LocalMediaReplacementSection: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let filter: String
     @State private var confirmsReplacement = false
 

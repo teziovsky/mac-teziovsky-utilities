@@ -27,7 +27,7 @@ extension View {
 /// A reviewable file row: an include checkbox (unticked files are left unchanged by that
 /// step), dimming for excluded files and "Reveal in Finder" in the context menu.
 struct LocalMediaSelectableRow<Content: View>: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let path: String
     let fileURL: URL
     let step: LocalMediaStep

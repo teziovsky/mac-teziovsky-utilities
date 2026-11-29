@@ -3,12 +3,12 @@ import SwiftUI
 
 @main
 struct TeziovskyUtilitiesApp: App {
-    @StateObject private var appState = AppState()
+    @State private var appState = AppState()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environmentObject(appState)
+                .environment(appState)
                 .frame(minWidth: 800, minHeight: 700)
                 .task {
                     await appState.bootstrap()
@@ -21,7 +21,7 @@ struct TeziovskyUtilitiesApp: App {
 
         Settings {
             SettingsView()
-                .environmentObject(appState)
+                .environment(appState)
         }
     }
 }
@@ -30,7 +30,7 @@ struct TeziovskyUtilitiesApp: App {
 /// mode. Items stay enabled: when a command can't run right now, `AppState.run` shows a
 /// banner that says why instead of the key silently doing nothing.
 private struct TeziovskyUtilitiesCommands: Commands {
-    @ObservedObject var appState: AppState
+    var appState: AppState
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {

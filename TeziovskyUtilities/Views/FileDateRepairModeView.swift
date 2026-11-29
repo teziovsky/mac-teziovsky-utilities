@@ -2,10 +2,10 @@ import AppKit
 import SwiftUI
 
 struct LocalPhotosModeView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @State private var filter = ""
 
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
 
     private static let topID = "local-photos-top"
 
@@ -385,7 +385,7 @@ struct LocalPhotosModeView: View {
 }
 
 private struct LocalMediaConversionPreviewCard: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let filter: String
     let continueWithoutConversion: () -> Void
     @State private var confirmsConversion = false
@@ -547,7 +547,7 @@ private struct LocalMediaConversionRow: View {
 }
 
 private struct LocalMediaOrganizationPreviewCard: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let filter: String
     let goBack: () -> Void
     let finish: () -> Void
@@ -645,7 +645,7 @@ private struct LocalMediaOrganizationPreviewCard: View {
 }
 
 private struct LocalMediaCompletionCard: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let reviewRemaining: () -> Void
     let rescan: () -> Void
     let returnHome: () -> Void

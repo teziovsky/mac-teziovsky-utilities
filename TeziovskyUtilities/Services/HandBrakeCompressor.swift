@@ -311,11 +311,13 @@ private final class CancellationFlag: @unchecked Sendable {
 }
 
 @MainActor
-final class HandBrakeCompressionSession: ObservableObject {
-    @Published private(set) var progress: HandBrakeCompressionProgress?
-    @Published private(set) var failures: [OrganizeFailure] = []
-    @Published private(set) var isRunning = false
+@Observable
+final class HandBrakeCompressionSession {
+    private(set) var progress: HandBrakeCompressionProgress?
+    private(set) var failures: [OrganizeFailure] = []
+    private(set) var isRunning = false
 
+    @ObservationIgnored
     private var task: Task<Void, Never>?
     private let sleepAssertion = SleepAssertion()
 
@@ -426,10 +428,11 @@ final class HandBrakeCompressionSession: ObservableObject {
 }
 
 @MainActor
-final class HandBrakePresetLoader: ObservableObject {
-    @Published private(set) var presets: [String] = []
-    @Published private(set) var isLoading = false
-    @Published private(set) var errorMessage: String?
+@Observable
+final class HandBrakePresetLoader {
+    private(set) var presets: [String] = []
+    private(set) var isLoading = false
+    private(set) var errorMessage: String?
     /// Whether `presets` includes HandBrake.app's user presets, which encodes must then import too.
     private(set) var includesGUIPresets = false
 

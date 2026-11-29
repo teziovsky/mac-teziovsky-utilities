@@ -38,21 +38,22 @@ private struct ExternalDriveRunContext: Sendable {
 /// Drives "Move to External Drive": check (scan, classify, preflight), move the ready units one by one,
 /// cancel, summary and one notification per run.
 @MainActor
-final class ExternalDriveTransferService: ObservableObject {
+@Observable
+final class ExternalDriveTransferService {
     static let notificationTitle = "Move to External Drive"
 
-    @Published private(set) var step: ExternalDriveStep = .review
-    @Published private(set) var sourceURL: URL?
-    @Published private(set) var destination: ExternalDriveFolderResolution = .notChosen
-    @Published private(set) var preflightState: ExternalDrivePreflight = .notChosen
-    @Published private(set) var review: ExternalDriveReview?
-    @Published private(set) var isChecking = false
-    @Published private(set) var checkProgress = FileDateRepairProgress()
+    private(set) var step: ExternalDriveStep = .review
+    private(set) var sourceURL: URL?
+    private(set) var destination: ExternalDriveFolderResolution = .notChosen
+    private(set) var preflightState: ExternalDrivePreflight = .notChosen
+    private(set) var review: ExternalDriveReview?
+    private(set) var isChecking = false
+    private(set) var checkProgress = FileDateRepairProgress()
     /// Why the last check produced no review although both folders were usable (e.g. unreadable source).
-    @Published private(set) var checkFailure: String?
-    @Published private(set) var isTransferring = false
-    @Published private(set) var progress = ExternalDriveProgress()
-    @Published private(set) var summary: ExternalDriveRunSummary?
+    private(set) var checkFailure: String?
+    private(set) var isTransferring = false
+    private(set) var progress = ExternalDriveProgress()
+    private(set) var summary: ExternalDriveRunSummary?
 
     private let mover: ExternalDriveMover
     private let preflight: (ExternalDriveFolderResolution) -> ExternalDrivePreflight
@@ -65,6 +66,7 @@ final class ExternalDriveTransferService: ObservableObject {
     private var checkedFingerprints: [String: FileMetadataFingerprint] = [:]
     /// One operation at a time (a check or a run) owns these; `check()` refuses while transferring
     /// and the runs refuse while `isRunning`, so a run's ID only changes when that run finishes.
+    @ObservationIgnored
     private var operationTask: Task<Void, Never>?
     private var operationID: UUID?
     /// `reset()` arrived during a run: clear everything once the in-flight unit has returned.

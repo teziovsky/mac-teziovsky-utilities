@@ -3,7 +3,7 @@ import SwiftUI
 /// Shown on first launch (before Photos access is granted): explains why the app wants
 /// Photos access and lets the user grant it or continue without it (drone mode needs none).
 struct PermissionsOnboardingView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @State private var isRequesting = false
 
     var body: some View {

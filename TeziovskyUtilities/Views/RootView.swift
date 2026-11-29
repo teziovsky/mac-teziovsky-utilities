@@ -4,7 +4,7 @@ import SwiftUI
 /// Top-level view. Shows the launch permissions explainer first (when Photos access is
 /// undetermined), then routes between the home screen and the organizing modes.
 struct RootView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         Group {

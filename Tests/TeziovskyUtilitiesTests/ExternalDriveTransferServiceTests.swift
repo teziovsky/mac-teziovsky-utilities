@@ -47,14 +47,15 @@ final class ExternalDriveTransferServiceTests: XCTestCase {
         XCTAssertEqual(service.step, .review)
         XCTAssertEqual(service.destinationName, "MEDIA")
 
-        let reachedSummary = expectation(description: "summary")
-        let subscription = service.$step.sink { if $0 == .summary { reachedSummary.fulfill() } }
         service.moveReady()
         XCTAssertTrue(service.isTransferring)
         XCTAssertEqual(service.step, .moving)
         XCTAssertEqual(service.activityTitle, "Moving files to MEDIA")
-        await fulfillment(of: [reachedSummary], timeout: 30)
-        subscription.cancel()
+        let deadline = Date().addingTimeInterval(30)
+        while service.step != .summary, Date() < deadline {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        XCTAssertEqual(service.step, .summary)
 
         XCTAssertTrue(exists(dst.appendingPathComponent("2024/a.jpg")))
         XCTAssertFalse(exists(dst.appendingPathComponent("Psy/b.jpg")))

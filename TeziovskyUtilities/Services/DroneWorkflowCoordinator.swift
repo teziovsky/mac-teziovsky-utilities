@@ -1,16 +1,16 @@
 import AppKit
-import Combine
 import Foundation
 
 @MainActor
-final class DroneWorkflowCoordinator: ObservableObject {
-    @Published private(set) var phase: DroneWorkflowPhase = .validateLayout
-    @Published private(set) var validationResult: DroneProjectValidationResult?
-    @Published private(set) var uncompressedExports: [DroneUncompressedExport] = []
-    @Published private(set) var selectedPreset: String = ""
-    @Published private(set) var projectDirectoryPath: String?
-    @Published private(set) var previewError: String?
-    @Published private(set) var scanMessage: String?
+@Observable
+final class DroneWorkflowCoordinator {
+    private(set) var phase: DroneWorkflowPhase = .validateLayout
+    private(set) var validationResult: DroneProjectValidationResult?
+    private(set) var uncompressedExports: [DroneUncompressedExport] = []
+    private(set) var selectedPreset: String = ""
+    private(set) var projectDirectoryPath: String?
+    private(set) var previewError: String?
+    private(set) var scanMessage: String?
 
     let finalizer: DroneFinalizer
     let compressionSession = HandBrakeCompressionSession()
@@ -23,19 +23,8 @@ final class DroneWorkflowCoordinator: ObservableObject {
 
     init(finalizer: DroneFinalizer? = nil) {
         self.finalizer = finalizer ?? DroneFinalizer()
-        self.finalizer.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &cancellables)
-        compressionSession.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &cancellables)
-        presetLoader.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &cancellables)
         // Finalize steps finish asynchronously; follow the finalizer instead of polling it.
-        self.finalizer.$step
-            .sink { [weak self] step in self?.finalizerStepChanged(to: step) }
-            .store(in: &cancellables)
+        self.finalizer.onStepChange = { [weak self] step in self?.finalizerStepChanged(to: step) }
     }
 
     private func finalizerStepChanged(to step: DroneFinalizeStep) {
@@ -45,8 +34,6 @@ final class DroneWorkflowCoordinator: ObservableObject {
             phase = .finalize
         }
     }
-
-    private var cancellables = Set<AnyCancellable>()
 
     func loadProject(projectDirectory: URL, config: DroneFinalizeConfig) {
         reset()

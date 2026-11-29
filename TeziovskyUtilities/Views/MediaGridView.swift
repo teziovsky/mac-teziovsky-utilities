@@ -3,7 +3,7 @@ import Photos
 import SwiftUI
 
 struct MediaGridView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @FocusState private var isGridFocused: Bool
 
     private let cellSpacing: CGFloat = 2

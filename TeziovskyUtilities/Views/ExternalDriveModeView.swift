@@ -4,8 +4,8 @@ import SwiftUI
 /// Move to External Drive: review (check the source folder), moving, summary. The step lives in the
 /// service; each step's card puts its buttons above its lists.
 struct ExternalDriveModeView: View {
-    @EnvironmentObject private var appState: AppState
-    @ObservedObject var service: ExternalDriveTransferService
+    @Environment(AppState.self) private var appState
+    var service: ExternalDriveTransferService
 
     private static let topID = "external-drive-top"
 
@@ -88,8 +88,8 @@ struct ExternalDriveModeView: View {
 // MARK: - Review
 
 private struct ExternalDriveReviewCard: View {
-    @EnvironmentObject private var appState: AppState
-    @ObservedObject var service: ExternalDriveTransferService
+    @Environment(AppState.self) private var appState
+    var service: ExternalDriveTransferService
     @State private var confirmsMove = false
     @State private var confirmsTrash = false
 

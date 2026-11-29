@@ -436,50 +436,53 @@ enum LocalMediaListFilter {
 }
 
 @MainActor
-final class LocalPhotosService: ObservableObject {
-    @Published private(set) var directory: URL?
-    @Published private(set) var conversionItems: [LocalMediaConversionItem] = []
-    @Published private(set) var items: [FileDateRepairItem] = []
-    @Published private(set) var organizationItems: [LocalMediaOrganizationItem] = []
-    @Published private(set) var organizationSkippedCount = 0
-    @Published private(set) var keptItems: [LocalMediaKeptItem] = []
-    @Published private(set) var replaceablePairs: [LocalMediaReplaceablePair] = []
-    @Published private(set) var failures: [FileDateRepairFailure] = []
-    @Published private(set) var progress = FileDateRepairProgress()
-    @Published private(set) var conversionProgress = FileDateRepairProgress()
-    @Published private(set) var organizationProgress = FileDateRepairProgress()
-    @Published private(set) var conversionSummary: LocalMediaConversionSummary?
-    @Published private(set) var organizationSummary: LocalMediaOrganizationSummary?
-    @Published private(set) var isScanning = false
-    @Published private(set) var isConverting = false
-    @Published private(set) var isRepairing = false
-    @Published private(set) var isOrganizing = false
-    @Published private(set) var repairedIDs: Set<String> = []
-    @Published private(set) var attemptedIDs: Set<String> = []
-    @Published private(set) var scannedFileCount = 0
-    @Published private(set) var cancellationMessage: String?
-    @Published var chunkSize = 100
+@Observable
+final class LocalPhotosService {
+    private(set) var directory: URL?
+    private(set) var conversionItems: [LocalMediaConversionItem] = []
+    private(set) var items: [FileDateRepairItem] = []
+    private(set) var organizationItems: [LocalMediaOrganizationItem] = []
+    private(set) var organizationSkippedCount = 0
+    private(set) var keptItems: [LocalMediaKeptItem] = []
+    private(set) var replaceablePairs: [LocalMediaReplaceablePair] = []
+    private(set) var failures: [FileDateRepairFailure] = []
+    private(set) var progress = FileDateRepairProgress()
+    private(set) var conversionProgress = FileDateRepairProgress()
+    private(set) var organizationProgress = FileDateRepairProgress()
+    private(set) var conversionSummary: LocalMediaConversionSummary?
+    private(set) var organizationSummary: LocalMediaOrganizationSummary?
+    private(set) var isScanning = false
+    private(set) var isConverting = false
+    private(set) var isRepairing = false
+    private(set) var isOrganizing = false
+    private(set) var repairedIDs: Set<String> = []
+    private(set) var attemptedIDs: Set<String> = []
+    private(set) var scannedFileCount = 0
+    private(set) var cancellationMessage: String?
+    var chunkSize = 100
 
     // Replacing originals with converted copies. The run lives in LocalMediaReplacementRun.swift
     // and writes these three, which is why their setters are internal.
-    @Published var isReplacing = false
-    @Published var replacementProgress = FileDateRepairProgress()
-    @Published var replacementSummary: LocalMediaReplacementSummary?
+    var isReplacing = false
+    var replacementProgress = FileDateRepairProgress()
+    var replacementSummary: LocalMediaReplacementSummary?
     /// Builds the replacer for each run; tests swap in a fake Trash and verification.
+    @ObservationIgnored
     var makeReplacer: () -> LocalMediaReplacer = { LocalMediaReplacer() }
 
+    @ObservationIgnored
     private var operationTask: Task<Void, Never>?
     private var operationID: UUID?
 
     var isRunning: Bool { isScanning || isConverting || isRepairing || isOrganizing || isReplacing }
 
-    @Published var workflowStep: LocalPhotosWorkflowStep = .convert
+    var workflowStep: LocalPhotosWorkflowStep = .convert
 
     /// False after a cancelled or failed scan, so empty lists are not shown as "nothing to do".
-    @Published private(set) var lastScanCompleted = false
+    private(set) var lastScanCompleted = false
     /// Files the user unticked, per step, keyed by relative path so the choice survives the
     /// automatic rescan after converting or organizing.
-    @Published private(set) var excludedPaths: [LocalMediaStep: Set<String>] = [:]
+    private(set) var excludedPaths: [LocalMediaStep: Set<String>] = [:]
 
     var includedConversionItems: [LocalMediaConversionItem] {
         conversionItems.filter { !isExcluded(path: $0.sourceRelativePath, in: .conversion) }

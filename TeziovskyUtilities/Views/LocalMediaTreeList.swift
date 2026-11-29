@@ -3,7 +3,7 @@ import SwiftUI
 /// The review rows matching the filter, grouped under folder headers with a tri-state
 /// checkbox per folder; capped at `localMediaListRowLimit` file rows until "Show all".
 struct LocalMediaTreeList<Item: Identifiable, Row: View>: View {
-    @ObservedObject var service: LocalPhotosService
+    var service: LocalPhotosService
     let items: [Item]
     let path: (Item) -> String
     let filter: String

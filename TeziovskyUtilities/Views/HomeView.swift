@@ -10,7 +10,7 @@ private enum HomeCardKind: Hashable {
 
 /// Landing screen letting the user pick a workflow.
 struct HomeView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @FocusState private var focusedCard: HomeCardKind?
     @Namespace private var homeFocusScope
     @State private var cardsAcceptFocus = false

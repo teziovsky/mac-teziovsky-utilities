@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Settings → External Drive: the two saved folders of Move to External Drive.
 struct ExternalDriveSettingsTab: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @State private var sourcePath: String?
     @State private var drivePath: String?
 

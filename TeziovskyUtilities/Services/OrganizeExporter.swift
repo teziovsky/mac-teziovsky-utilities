@@ -2,20 +2,23 @@ import Foundation
 import Photos
 
 @MainActor
-final class OrganizeExporter: ObservableObject {
+@Observable
+final class OrganizeExporter {
     /// Albums at or above this size keep the Mac awake for the full export.
     static let largeAlbumSleepThreshold = 50
 
-    @Published private(set) var progress: OrganizeProgress?
-    @Published private(set) var failures: [OrganizeFailure] = []
-    @Published private(set) var isRunning = false
-    @Published private(set) var destinationAlbumTitle: String?
+    private(set) var progress: OrganizeProgress?
+    private(set) var failures: [OrganizeFailure] = []
+    private(set) var isRunning = false
+    private(set) var destinationAlbumTitle: String?
     /// Kept after the run: the source album often disappears from the list once emptied.
-    @Published private(set) var sourceAlbumName: String?
-    @Published private(set) var exportDirectory: URL?
-    @Published private(set) var startedAt: Date?
+    private(set) var sourceAlbumName: String?
+    private(set) var exportDirectory: URL?
+    private(set) var startedAt: Date?
 
+    @ObservationIgnored
     private var exportTask: Task<Void, Never>?
+    @ObservationIgnored
     private var onFinished: (@MainActor () async -> Void)?
     /// Identifies the current run. A cancelled run keeps finishing its in-flight item in the
     /// background and must not overwrite the state of a run started after it.

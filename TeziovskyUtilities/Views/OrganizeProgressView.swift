@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 struct OrganizeProgressView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @Environment(\.dismiss) private var dismiss
 
     private var exporter: OrganizeExporter { appState.organizeExporter }

@@ -1,5 +1,4 @@
 import AppKit
-import Combine
 import Foundation
 import Photos
 import SwiftUI
@@ -9,39 +8,43 @@ enum MediaGridMoveDirection: Sendable {
 }
 
 @MainActor
-final class AppState: ObservableObject {
+@Observable
+final class AppState {
     let photosService = PhotosService()
     let organizeExporter = OrganizeExporter()
     let droneWorkflow = DroneWorkflowCoordinator()
     let localPhotosService = LocalPhotosService()
     let externalDriveService = ExternalDriveTransferService()
 
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored
     private var albumLoadGeneration = 0
     private var currentAlbumAssets: [String: PHAsset] = [:]
+    @ObservationIgnored
     private var sidebarSelectionTask: Task<Void, Never>?
 
-    @Published var route: AppRoute = .home
+    var route: AppRoute = .home
     /// Banner explaining why a shortcut or button could not run right now.
-    @Published var notice: AppNotice?
+    var notice: AppNotice?
     var playsAlertSound = true
     /// True while a sheet, dialog, panel or another window is in front of the main window.
+    @ObservationIgnored
     var isPresentingModalUI: () -> Bool = { false }
     /// The app's main window, captured by `RootView`; used to tell it apart from sheets,
     /// panels and the Settings window.
+    @ObservationIgnored
     weak var mainWindow: NSWindow?
-    @Published var hasDismissedPermissionsOnboarding = false
-    @Published var selectedAlbum: PhotoAlbum?
-    @Published var mediaItems: [MediaItem] = []
-    @Published var isLoadingMedia = false
-    @Published var selectedMediaID: String?
-    @Published var mediaError: String?
-    @Published var quickLookError: String?
-    @Published var showOrganizeSheet = false
-    @Published var thumbnailDisplayMode: ThumbnailDisplayMode = AppSettings.thumbnailDisplayMode
-    @Published var omittedFromOrganizeAlbumIDs: Set<String> = AppSettings.omittedFromOrganizeAlbumIDs
-    @Published var mediaGridColumnCount = AppSettings.mediaGridColumnCount
-    @Published var columnVisibility: NavigationSplitViewVisibility = .all
+    var hasDismissedPermissionsOnboarding = false
+    var selectedAlbum: PhotoAlbum?
+    var mediaItems: [MediaItem] = []
+    var isLoadingMedia = false
+    var selectedMediaID: String?
+    var mediaError: String?
+    var quickLookError: String?
+    var showOrganizeSheet = false
+    var thumbnailDisplayMode: ThumbnailDisplayMode = AppSettings.thumbnailDisplayMode
+    var omittedFromOrganizeAlbumIDs: Set<String> = AppSettings.omittedFromOrganizeAlbumIDs
+    var mediaGridColumnCount = AppSettings.mediaGridColumnCount
+    var columnVisibility: NavigationSplitViewVisibility = .all
 
     var selectableAlbums: [PhotoAlbum] {
         photosService.albums.filter { !omittedFromOrganizeAlbumIDs.contains($0.id) }
@@ -49,14 +52,6 @@ final class AppState: ObservableObject {
 
     init() {
         isPresentingModalUI = { [weak self] in self?.modalUIIsPresented() ?? false }
-        photosService.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &cancellables)
-        organizeExporter.objectWillChange
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-            .store(in: &cancellables)
-        // Drone, Local Media and External Drive are observed directly by their views: forwarding their
-        // progress ticks here would re-render every view that depends on AppState.
     }
 
     func bootstrap() async {

@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @State private var excludedSuffix: String = AppSettings.excludedAlbumSuffix
     @State private var doneAlbumsFolderName: String = AppSettings.doneAlbumsFolderName
     @State private var omittedAlbumIDs: Set<String> = AppSettings.omittedFromOrganizeAlbumIDs
@@ -432,7 +432,7 @@ private struct DroneSettingsTab: View {
 }
 
 private struct PhotosSettingsTab: View {
-    @EnvironmentObject private var appState: AppState
+    @Environment(AppState.self) private var appState
     @Binding var excludedSuffix: String
     @Binding var doneAlbumsFolderName: String
     @Binding var omittedAlbumIDs: Set<String>

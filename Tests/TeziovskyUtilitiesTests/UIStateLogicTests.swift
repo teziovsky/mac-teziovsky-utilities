@@ -136,3 +136,21 @@ final class LocalPhotosServiceSelectionTests: XCTestCase {
         XCTAssertTrue(CGImageDestinationFinalize(destination))
     }
 }
+
+final class HomeCardGridTests: XCTestCase {
+    func testShowsOneRowOnlyWhenEveryTitleFitsOnItsCard() {
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 1_080), 4)
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 1_064), 4)
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 1_063), 2)
+    }
+
+    func testTheSmallestWindowGetsTwoColumnsAndNeverThree() {
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 800 - 64), 2)
+        XCTAssertFalse((0...1_400).contains { HomeCardGrid.columnCount(forWidth: CGFloat($0)) == 3 })
+    }
+
+    func testFallsBackToOneColumn() {
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 519), 1)
+        XCTAssertEqual(HomeCardGrid.columnCount(forWidth: 0), 1)
+    }
+}

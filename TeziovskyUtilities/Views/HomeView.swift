@@ -16,16 +16,41 @@ struct HomeView: View {
     @State private var cardsAcceptFocus = false
 
     var body: some View {
-        VStack(spacing: 32) {
+        GeometryReader { proxy in
+            ScrollView {
+                content
+                    .padding(.horizontal, 32)
+                    .padding(.vertical, 24)
+                    // Centered while it fits the window; scrolls when it doesn't.
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+        .onAppear(perform: clearInitialFocus)
+        .onChange(of: focusedCard) { _, newValue in
+            guard !cardsAcceptFocus, newValue != nil else { return }
+            clearInitialFocus()
+        }
+        .task {
+            clearInitialFocus()
+            try? await Task.sleep(for: .milliseconds(100))
+            clearInitialFocus()
+            cardsAcceptFocus = true
+        }
+    }
+
+    private var content: some View {
+        VStack(spacing: 24) {
             VStack(spacing: 8) {
                 Text(AppBranding.appName)
                     .font(.system(size: 34, weight: .bold))
+                    .multilineTextAlignment(.center)
                 Text("Choose what you want to organize.")
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }
 
-            HStack(spacing: 24) {
+            HomeCardGrid {
                 HomeModeCard(
                     kind: .photos,
                     title: AppBranding.photosModeTitle,
@@ -77,19 +102,6 @@ struct HomeView: View {
             .focusScope(homeFocusScope)
             .frame(maxWidth: 1_080)
         }
-        .padding(48)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onAppear(perform: clearInitialFocus)
-        .onChange(of: focusedCard) { _, newValue in
-            guard !cardsAcceptFocus, newValue != nil else { return }
-            clearInitialFocus()
-        }
-        .task {
-            clearInitialFocus()
-            try? await Task.sleep(for: .milliseconds(100))
-            clearInitialFocus()
-            cardsAcceptFocus = true
-        }
     }
 
     private func clearInitialFocus() {
@@ -100,9 +112,69 @@ struct HomeView: View {
     }
 }
 
-private struct HomeModeCard: View {
-    static let cardHeight: CGFloat = 210
+/// Lays the workflow cards out in four, two or one column, whichever the width has room for.
+/// Every card gets the height of the tallest one, so the "Open" links line up.
+struct HomeCardGrid: Layout {
+    private static let spacing: CGFloat = 24
+    /// Fits the longest workflow title on one line inside the card's padding.
+    private static let minimumCardWidth: CGFloat = 248
+    private static let maximumCardWidth: CGFloat = 340
 
+    /// Never three: the four cards would leave one alone in the second row.
+    static func columnCount(forWidth width: CGFloat) -> Int {
+        [4, 2].first { width >= gridWidth(columns: $0, cardWidth: minimumCardWidth) } ?? 1
+    }
+
+    private static func gridWidth(columns: Int, cardWidth: CGFloat) -> CGFloat {
+        CGFloat(columns) * cardWidth + CGFloat(columns - 1) * spacing
+    }
+
+    private struct Metrics {
+        let columns: Int
+        let card: CGSize
+        let size: CGSize
+    }
+
+    private func metrics(proposal: ProposedViewSize, subviews: Subviews) -> Metrics {
+        let available = proposal.width ?? Self.gridWidth(columns: 4, cardWidth: Self.minimumCardWidth)
+        let columns = Self.columnCount(forWidth: available)
+        let gaps = CGFloat(columns - 1) * Self.spacing
+        let width = min(max((available - gaps) / CGFloat(columns), 0), Self.maximumCardWidth)
+        let height = subviews
+            .map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+            .max() ?? 0
+        let rows = (subviews.count + columns - 1) / columns
+        return Metrics(
+            columns: columns,
+            card: CGSize(width: width, height: height),
+            size: CGSize(
+                width: Self.gridWidth(columns: columns, cardWidth: width),
+                height: CGFloat(rows) * height + CGFloat(max(rows - 1, 0)) * Self.spacing
+            )
+        )
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        metrics(proposal: proposal, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let metrics = metrics(proposal: proposal, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            let column = CGFloat(index % metrics.columns)
+            let row = CGFloat(index / metrics.columns)
+            subview.place(
+                at: CGPoint(
+                    x: bounds.minX + column * (metrics.card.width + Self.spacing),
+                    y: bounds.minY + row * (metrics.card.height + Self.spacing)
+                ),
+                proposal: ProposedViewSize(metrics.card)
+            )
+        }
+    }
+}
+
+private struct HomeModeCard: View {
     let kind: HomeCardKind
     let title: String
     let subtitle: String
@@ -130,6 +202,7 @@ private struct HomeModeCard: View {
                     .font(.title2)
                     .bold()
                     .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(.callout)
                     .foregroundStyle(.secondary)
@@ -146,9 +219,9 @@ private struct HomeModeCard: View {
             .font(.callout.weight(.semibold))
             .foregroundStyle(.tint)
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: Self.cardHeight, alignment: .topLeading)
-        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
         .liquidGlassCard(cornerRadius: 18, interactive: isActive)
         .overlay(ring)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))

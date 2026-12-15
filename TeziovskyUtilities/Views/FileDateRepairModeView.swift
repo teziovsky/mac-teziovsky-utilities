@@ -181,6 +181,8 @@ struct LocalPhotosModeView: View {
                         .font(.callout.weight(item == service.workflowStep ? .semibold : .regular))
                         .foregroundStyle(item == service.workflowStep ? .primary : .secondary)
                 }
+                // The connecting lines give up width first, so the titles stay on one line.
+                .fixedSize()
                 if item != LocalPhotosWorkflowStep.allCases.last {
                     Rectangle()
                         .fill(Color.secondary.opacity(0.22))

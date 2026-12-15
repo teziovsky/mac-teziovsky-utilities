@@ -9,7 +9,9 @@ struct TeziovskyUtilitiesApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                .frame(minWidth: 800, minHeight: 700)
+                // 588 plus the 52 pt toolbar lets the window go down to 640 pt; the home screen
+                // still fits without scrolling.
+                .frame(minWidth: 800, minHeight: 588)
                 .task {
                     await appState.bootstrap()
                 }

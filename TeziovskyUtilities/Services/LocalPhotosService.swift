@@ -28,7 +28,8 @@ final class LocalPhotosService {
     private(set) var attemptedIDs: Set<String> = []
     private(set) var scannedFileCount = 0
     private(set) var cancellationMessage: String?
-    var chunkSize = 100
+    /// How many dates one repair run handles; nil repairs every listed file.
+    var chunkSize: Int?
 
     // Replacing originals with converted copies. The run lives in LocalMediaReplacementRun.swift
     // and writes these three, which is why their setters are internal.
@@ -69,7 +70,7 @@ final class LocalPhotosService {
         FileDateRepairChunker.next(
             from: items.filter { !isExcluded(path: $0.relativePath, in: .repair) },
             attemptedIDs: attemptedIDs,
-            size: chunkSize
+            size: chunkSize ?? .max
         )
     }
 

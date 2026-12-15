@@ -10,8 +10,8 @@ final class ExternalDriveTextTests: XCTestCase {
         XCTAssertNil(ExternalDriveText.outcome(.moved, destinationName: name))
         XCTAssertNil(ExternalDriveText.outcome(.trashedOriginal, destinationName: name))
         XCTAssertEqual(ExternalDriveText.outcome(.alreadyOnDestination, destinationName: name),
-                       "Already on MEDIA — left in place")
-        XCTAssertEqual(ExternalDriveText.outcome(.cancelled, destinationName: name), "Cancelled — nothing changed")
+                       "Already on MEDIA, left in place")
+        XCTAssertEqual(ExternalDriveText.outcome(.cancelled, destinationName: name), "Cancelled, nothing changed")
         XCTAssertEqual(ExternalDriveText.outcome(.failed("Copied, but size differs"), destinationName: name),
                        "Copied, but size differs")
         XCTAssertEqual(
@@ -56,20 +56,38 @@ final class ExternalDriveTextTests: XCTestCase {
         ])
     }
 
-    func testReviewSummaryOmitsZeroParts() {
+    func testReviewHeader() {
         let review = makeReview([.ready, .ready, .needsOrganizing, .notMedia])
-        XCTAssertEqual(ExternalDriveText.reviewSummary(review, destinationName: "MEDIA"),
-                       "2 ready · 1 need organizing · 1 not media")
-        let full = makeReview([.ready, .needsOrganizing, .alreadyOnDestination, .notMedia])
-        XCTAssertEqual(ExternalDriveText.reviewSummary(full, destinationName: "MEDIA"),
-                       "1 ready · 1 need organizing · 1 already on MEDIA · 1 not media")
-        XCTAssertEqual(ExternalDriveText.reviewSummary(makeReview([]), destinationName: "MEDIA"),
-                       "No files in the source folder")
+        XCTAssertEqual(
+            ExternalDriveText.reviewSubtitle(review, toMove: "41.2 GB", free: "1.32 TB", destinationName: "MEDIA"),
+            "2 of 4 files are ready. 41.2 GB to move, 1.32 TB free on MEDIA."
+        )
+        XCTAssertEqual(
+            ExternalDriveText.reviewSubtitle(makeReview([.ready]), toMove: "1 GB", free: nil, destinationName: "MEDIA"),
+            "1 of 1 files is ready. 1 GB to move."
+        )
+        XCTAssertEqual(
+            ExternalDriveText.reviewSubtitle(
+                makeReview([.notMedia]), toMove: "0", free: "1 TB", destinationName: "MEDIA"
+            ),
+            "Nothing is ready to move."
+        )
+        XCTAssertEqual(
+            ExternalDriveText.reviewSubtitle(makeReview([]), toMove: "0", free: "1 TB", destinationName: "MEDIA"),
+            "There are no files in the source folder."
+        )
     }
 
-    func testSizeLine() {
-        XCTAssertEqual(ExternalDriveText.sizeLine(toMove: "12 MB", free: "1 TB", destinationName: "MEDIA"),
-                       "12 MB to move · 1 TB free on MEDIA")
+    func testSummarySubtitle() {
+        let subtitle = { ExternalDriveText.summarySubtitle($0) }
+        XCTAssertEqual(subtitle(makeSummary(kind: .move, total: 846, succeeded: 845)),
+                       "One file needs attention. Its original stays where it was.")
+        XCTAssertEqual(subtitle(makeSummary(kind: .move, total: 5, succeeded: 3)),
+                       "2 files need attention. Their originals stay where they were.")
+        XCTAssertEqual(subtitle(makeSummary(kind: .move, total: 5, succeeded: 5)),
+                       "Every copy was checked and every original is in the Trash.")
+        XCTAssertEqual(subtitle(makeSummary(kind: .trashExisting, total: 5, succeeded: 5)),
+                       "Every original had an identical copy on the drive.")
     }
 
     func testHeadlineForBothRunKinds() {
@@ -80,14 +98,15 @@ final class ExternalDriveTextTests: XCTestCase {
                        "Moved 2 of 3 originals to the Trash")
     }
 
-    func testMovingLineWithAndWithoutETA() {
+    func testMovingLines() {
         var progress = ExternalDriveProgress()
         progress.unitIndex = 36
         progress.unitCount = 240
-        XCTAssertEqual(ExternalDriveText.movingLine(progress, done: "1 GB", total: "9 GB", remaining: "4 min"),
-                       "File 37 of 240 · 1 GB of 9 GB · about 4 min left")
-        XCTAssertEqual(ExternalDriveText.movingLine(progress, done: "1 GB", total: "9 GB", remaining: nil),
-                       "File 37 of 240 · 1 GB of 9 GB")
+        XCTAssertEqual(ExternalDriveText.movingTitle(progress), "File 37 of 240")
+        progress.unitIndex = 240
+        XCTAssertEqual(ExternalDriveText.movingTitle(progress), "File 240 of 240")
+        XCTAssertEqual(ExternalDriveText.remaining(14 * 60 + 5), "about 14 min left")
+        XCTAssertEqual(ExternalDriveText.remaining(20), "less than a minute left")
     }
 
     func testMoveActionChecksAgainWhenNothingIsReady() {

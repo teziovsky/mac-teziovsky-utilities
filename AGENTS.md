@@ -21,7 +21,7 @@ Photos, Organize Local Media, Move to External Drive, Organize Drone Footage) be
   workflow must explain itself in the others ("… is only available in …").
 - **Shared commands work in every workflow** (or explain why not): ⇧⌘H Home, ⌘[ / Esc
   Back, ⌘O Open folder, ⇧⌘R Reveal in Finder, ⌘R Refresh, ⌥⌘Z Undo Last Finalize Step,
-  ↩ the step's primary action. The album sidebar toggles with **⌘S** (owner's choice, not
+  ↩ the step's primary action. The sidebar toggles with **⌘S** (owner's choice, not
   the macOS-standard ⌃⌘S).
 - **One owner per key.** Don't put `.keyboardShortcut` on toolbar or view buttons that
   duplicate a menu item; toolbar buttons call `appState.run(...)` and mention the key in
@@ -42,26 +42,32 @@ Photos, Organize Local Media, Move to External Drive, Organize Drone Footage) be
 
 ### Workflow step screens
 
-- **Buttons above the content.** A step card is: title and summary → action row (Back on
-  the left, secondary actions, then the prominent primary action on the right) → the
-  long list or details. Never put step navigation below a list. Use the shared
-  containers (`DroneStepContainer`, `DroneWorkflowStepContainer`) or the same order in
-  Organize Local Media cards.
-- When the step changes, scroll back to the top (`ScrollViewReader`, an `.id` on the
-  header, `onChange` of the step) so the new step's buttons are visible.
-- The primary button gets `.keyboardShortcut(.defaultAction)` and `.help("… (↩)")`;
+The design mockups (43 screens, light and dark) live outside the repo, in
+`~/Developer/personal/projects/mac-teziovsky-utilities-media/redesign-mockups`. Match them.
+
+- **Actions live in the toolbar.** Back (`BackToolbarItem`) is on the left; secondary actions
+  (`SecondaryToolbarItem`, `FilterToolbarItem`), then the prominent primary action
+  (`PrimaryToolbarItem`) are on the right. Never put step navigation in the content.
+- The content is a `ScreenColumn(step:)`: a `StepHeader` (title and one-line summary), then
+  `RowGroup`s. The column starts again from the top when `step` changes, so pass the step.
+- Use `LazyRowGroup` for lists that can be long, and `EmptyScreen` when there is nothing to list yet.
+- The sidebar is on every screen: workflows, then the open workflow's steps or the albums. Step
+  names and their state come from `WorkflowSteps`; clicking one runs `appState.run(.openStep(…))`.
+- `PrimaryToolbarItem` already has `.keyboardShortcut(.defaultAction)` and `.help("… (↩)")`;
   only one per visible step.
-- Actions that change files (convert, organize, cleanup, flatten) ask first with a
-  `confirmationDialog` whose Cancel is the default action. The button label ends with
+- Actions that change files (convert, organize, cleanup, flatten) ask first with
+  `.confirmation($item)`, where both Return and Esc cancel. The button label ends with
   "…" (e.g. "Organize 12 Files…").
 - Step state lives in the service or coordinator (`LocalPhotosService.workflowStep`,
   `ExternalDriveTransferService.step`, `DroneWorkflowCoordinator.phase`), not in view `@State`, so commands can drive it.
 - Home and Back buttons stay enabled and go through `appState.run(...)`, so a blocked
   click shows the same banner as the shortcut.
-- Use `GlassCard` and `pillActionButton(prominent:)` for cards and buttons. Align a file
-  row's include checkbox with `.localMediaRowAnchor()` on the row's leading icon, not
-  with fixed padding.
-- UI text is English.
+- Build screens from `Views/Design`: colors from `Palette`, row icons from `Glyph` (toolbar
+  buttons use SF Symbols), `GroupRow`, `RowValue`, `StatusLabel`, `ValueMenu`, `IssueRow`, and the
+  button styles `.small` (in rows), `.prominentGlass()` and `.plainGlass()` (toolbar, sheets).
+  Sheets use `SheetFrame`.
+- Settings panes use the same groups. Settings apply as soon as they change (`Binding.saving`).
+- UI text is English: sentences without em dashes, and counts through `AppText`.
 
 ### Verification before committing
 

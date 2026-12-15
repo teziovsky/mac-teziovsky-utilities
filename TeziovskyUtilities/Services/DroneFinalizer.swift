@@ -139,7 +139,7 @@ final class DroneFinalizer {
 
     func performCurrentStep() {
         if let record = undoStack.last, record.isPartiallyUndone {
-            statusMessage = "\(record.step.shortTitle) is only partly undone. "
+            statusMessage = "\(record.step.title) is only partly undone. "
                 + "Fix the problem and finish with Undo Last Step (⌥⌘Z) first."
             return
         }
@@ -380,11 +380,11 @@ extension DroneFinalizer {
                 // isn't re-run on a mixed project and its backups aren't thrown away.
                 undoStack.append(StepRecord(step: record.step, ops: failedOps, isPartiallyUndone: true))
                 canUndo = true
-                statusMessage = "Could not fully revert \(record.step.shortTitle). Fix the problem, then undo again."
+                statusMessage = "Could not fully revert \(record.step.title). Fix the problem, then undo again."
                 return
             }
             canUndo = !undoStack.isEmpty
-            statusMessage = "Reverted \(record.step.shortTitle)."
+            statusMessage = "Reverted \(record.step.title)."
             step = record.step
             if step == .merge { loadMetadata() }
         }

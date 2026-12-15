@@ -1,49 +1,34 @@
 import SwiftUI
 
 /// Shown on first launch (before Photos access is granted): explains why the app wants
-/// Photos access and lets the user grant it or continue without it (drone mode needs none).
+/// Photos access and lets the user grant it or continue without it (the other workflows need none).
 struct PermissionsOnboardingView: View {
     @Environment(AppState.self) private var appState
     @State private var isRequesting = false
 
     var body: some View {
-        VStack(spacing: 24) {
-            Image(systemName: "photo.stack")
-                .font(.system(size: 52))
-                .foregroundStyle(.tint)
-                .symbolRenderingMode(.hierarchical)
-
-            VStack(spacing: 10) {
-                Text("Welcome to \(AppBranding.appName)")
-                    .font(.title)
-                    .bold()
-                    .multilineTextAlignment(.center)
-
-                Text(
-                    """
-                    To organize your iCloud Photos albums, \(AppBranding.appName) needs access to your \
-                    Photos library. It uses this to list albums, show thumbnails, export them to a folder, \
-                    and move items between albums.
-                    """
-                )
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(
-                    "Drone footage and local photo folders work on regular files and need no Photos access — "
-                        + "you can continue without it."
-                )
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+        VStack(spacing: 20) {
+            PageHeader(
+                .photos, "Welcome to \(AppBranding.appName)",
+                "Full access to your Photos library lets the app list albums, show thumbnails, "
+                    + "export and move items between albums."
+            )
+            .frame(width: 400)
+            RowGroup {
+                GroupRow("Photos library", subtitle: "Needed only for Export iCloud Photos", minHeight: 56) {
+                    RouteTile(route: .photos, size: 30)
+                } trailing: {
+                    StatusLabel(HomeStatus.photos(.notDetermined))
+                }
+                GroupRow("Folders and drives", subtitle: "You choose each one. No permission needed", minHeight: 56) {
+                    RouteTile(route: .localPhotos, size: 30)
+                } trailing: {
+                    StatusLabel("Ready", glyph: .checkmark, color: Palette.green)
+                }
             }
-            .frame(maxWidth: 420)
-
-            VStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Button("Continue Without Photos", action: appState.continueWithoutPhotosAccess)
+                    .plainGlass()
                 Button {
                     isRequesting = true
                     Task {
@@ -58,22 +43,18 @@ struct PermissionsOnboardingView: View {
                         }
                         Text("Grant Photos Access")
                     }
-                    .frame(maxWidth: 280)
                 }
-                .pillActionButton(prominent: true)
-                .disabled(isRequesting)
-
-                Button("Continue Without Photos") {
-                    appState.continueWithoutPhotosAccess()
-                }
-                .pillActionButton()
-                .disabled(isRequesting)
+                .prominentGlass()
+                .keyboardShortcut(.defaultAction)
             }
+            .controlSize(.extraLarge)
+            .font(.system(size: 13))
+            .disabled(isRequesting)
         }
-        .padding(32)
-        .frame(maxWidth: 520)
-        .liquidGlassCard(cornerRadius: 24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(40)
+        .padding(.top, 8)
+        .padding(.horizontal, 32)
+        .padding(.bottom, 30)
+        .frame(width: 520)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

@@ -87,10 +87,12 @@ enum LocalVideoOutputContainer: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .mp4: return "MP4 — widest compatibility"
+        case .mp4: return "MP4, widest compatibility"
         case .mov: return "QuickTime MOV"
         }
     }
+
+    var shortLabel: String { rawValue.uppercased() }
 
     var fileExtension: String { rawValue }
 }
@@ -101,10 +103,12 @@ enum LocalVideoCodec: String, CaseIterable, Sendable {
 
     var label: String {
         switch self {
-        case .h264: return "H.264 + AAC — widest compatibility"
-        case .hevc: return "HEVC + AAC — smaller files"
+        case .h264: return "H.264 and AAC, widest compatibility"
+        case .hevc: return "HEVC and AAC, smaller files"
         }
     }
+
+    var shortLabel: String { self == .h264 ? "H.264" : "HEVC" }
 }
 
 struct LocalMediaConversionConfig: Sendable, Equatable {
@@ -147,11 +151,11 @@ enum LocalMediaConversionKind: Sendable, Equatable {
 
     var label: String {
         switch self {
-        case .heicToJPEG: return "HEIC → highest-quality JPEG"
+        case .heicToJPEG: return "HEIC to JPEG"
         case .legacyVideo(let container, let codec):
-            return "Legacy video → \(container.fileExtension.uppercased()) · \(codec.label)"
+            return "legacy video to \(container.shortLabel) with \(codec.shortLabel)"
         case .remuxVideo(let container):
-            return "Rewrap into \(container.fileExtension.uppercased()) — streams copied, no quality loss"
+            return "video container to \(container.shortLabel), no quality loss"
         }
     }
 }

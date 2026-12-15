@@ -12,13 +12,6 @@ struct HandBrakeCompressionProgress: Equatable, Sendable {
     var eta: String?
     var isComplete: Bool
     var wasCancelled: Bool
-
-    /// Overall fraction across all files.
-    var overallFraction: Double {
-        guard total > 0 else { return 0 }
-        let inFlight = isComplete ? 0 : min(max(fileFraction, 0), 1)
-        return min((Double(completed) + inFlight) / Double(total), 1)
-    }
 }
 
 struct HandBrakeFileProgress: Equatable, Sendable {
@@ -316,6 +309,9 @@ final class HandBrakeCompressionSession {
     private(set) var progress: HandBrakeCompressionProgress?
     private(set) var failures: [OrganizeFailure] = []
     private(set) var isRunning = false
+    /// Called once a run has ended and `isRunning` is false again, also after Cancel.
+    @ObservationIgnored
+    var onFinish: (() -> Void)?
 
     @ObservationIgnored
     private var task: Task<Void, Never>?
@@ -356,6 +352,7 @@ final class HandBrakeCompressionSession {
                 if self.runID == runID {
                     sleepAssertion.release()
                     isRunning = false
+                    onFinish?()
                 }
             }
 

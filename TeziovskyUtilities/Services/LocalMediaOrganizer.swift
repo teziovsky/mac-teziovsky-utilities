@@ -68,9 +68,9 @@ enum LocalPhotosWorkflowStep: Int, CaseIterable {
 
     var title: String {
         switch self {
-        case .convert: return "Convert Media"
-        case .repair: return "Repair Dates"
-        case .organize: return "Organize Files"
+        case .convert: return "Convert media"
+        case .repair: return "Repair dates"
+        case .organize: return "Organize files"
         case .complete: return "Summary"
         }
     }

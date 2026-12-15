@@ -168,14 +168,6 @@ extension LocalMediaFolderSelection {
     /// Clicking a fully included folder excludes it; a partly or fully excluded one is included.
     var excludesOnClick: Bool { self == .all }
 
-    var checkboxSymbol: String {
-        switch self {
-        case .all: "checkmark.square.fill"
-        case .some: "minus.square.fill"
-        case .none: "square"
-        }
-    }
-
     var checkboxHelp: String {
         excludesOnClick ? "Exclude all files in this folder" : "Include all files in this folder"
     }

@@ -16,13 +16,4 @@ enum ThumbnailDisplayMode: String, CaseIterable, Sendable {
             "Original Aspect Ratio"
         }
     }
-
-    var toolbarIcon: String {
-        switch self {
-        case .square:
-            "rectangle.arrowtriangle.2.inward"
-        case .fit:
-            "rectangle.arrowtriangle.2.outward"
-        }
-    }
 }

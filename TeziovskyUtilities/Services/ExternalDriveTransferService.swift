@@ -105,13 +105,10 @@ final class ExternalDriveTransferService {
         }
     }
 
-    var destinationName: String {
-        switch destination {
-        case let .resolved(url): return url.lastPathComponent
-        case let .unavailable(path): return URL(fileURLWithPath: path).lastPathComponent
-        case .notChosen: return "the drive"
-        }
-    }
+    var destinationName: String { destination.name }
+
+    /// The running operation only trashes originals that already have a copy on the drive.
+    var isTrashingExisting: Bool { isTransferring && runKind == .trashExisting }
 
     // MARK: Check
 

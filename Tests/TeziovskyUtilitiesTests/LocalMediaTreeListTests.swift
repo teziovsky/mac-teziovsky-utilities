@@ -33,10 +33,7 @@ final class LocalMediaTreeListTests: XCTestCase {
         XCTAssertFalse(LocalMediaFolderSelection.none.excludesOnClick)
     }
 
-    func testFolderCheckboxSymbolsAndHelp() {
-        XCTAssertEqual(LocalMediaFolderSelection.all.checkboxSymbol, "checkmark.square.fill")
-        XCTAssertEqual(LocalMediaFolderSelection.some.checkboxSymbol, "minus.square.fill")
-        XCTAssertEqual(LocalMediaFolderSelection.none.checkboxSymbol, "square")
+    func testFolderCheckboxHelp() {
         XCTAssertEqual(LocalMediaFolderSelection.all.checkboxHelp, "Exclude all files in this folder")
         XCTAssertEqual(LocalMediaFolderSelection.some.checkboxHelp, "Include all files in this folder")
         XCTAssertEqual(LocalMediaFolderSelection.none.checkboxHelp, "Include all files in this folder")
@@ -47,16 +44,5 @@ final class LocalMediaTreeListTests: XCTestCase {
         XCTAssertEqual(label(.all), "Exclude all files in 2019")
         XCTAssertEqual(label(.some), "Include all files in 2019")
         XCTAssertEqual(label(.none), "Include all files in 2019")
-    }
-
-    func testOrganizationSummaryMentionsKeptFiles() {
-        XCTAssertEqual(
-            LocalMediaKeptSection.previewSummary(moves: 5, scanned: 40, alreadyOrganized: 20, kept: 0),
-            "5 moves planned from 40 supported media files · 20 already organized."
-        )
-        XCTAssertEqual(
-            LocalMediaKeptSection.previewSummary(moves: 5, scanned: 40, alreadyOrganized: 20, kept: 12),
-            "5 moves planned from 40 supported media files · 20 already organized · 12 kept in their year folder."
-        )
     }
 }

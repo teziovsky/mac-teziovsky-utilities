@@ -10,7 +10,8 @@ final class DroneWorkflowCoordinator {
     private(set) var selectedPreset: String = ""
     private(set) var projectDirectoryPath: String?
     private(set) var previewError: String?
-    private(set) var scanMessage: String?
+    /// "Open DaVinci Resolve" found no app; the step points to Settings.
+    private(set) var resolveIsMissing = false
 
     let finalizer: DroneFinalizer
     let compressionSession = HandBrakeCompressionSession()
@@ -25,6 +26,7 @@ final class DroneWorkflowCoordinator {
         self.finalizer = finalizer ?? DroneFinalizer()
         // Finalize steps finish asynchronously; follow the finalizer instead of polling it.
         self.finalizer.onStepChange = { [weak self] step in self?.finalizerStepChanged(to: step) }
+        compressionSession.onFinish = { [weak self] in self?.compressionFinished() }
     }
 
     private func finalizerStepChanged(to step: DroneFinalizeStep) {
@@ -56,7 +58,9 @@ final class DroneWorkflowCoordinator {
     }
 
     func createMissingOrientationDirectories() {
-        guard let projectDirectory, let layoutMode = validationResult?.layoutMode else { return }
+        guard let projectDirectory, var layoutMode = validationResult?.layoutMode else { return }
+        // A flat project has neither folder yet; asking for them means both.
+        if layoutMode == .flat { layoutMode = .oriented(vertical: true, horizontal: true) }
         let didAccess = projectDirectory.startAccessingSecurityScopedResource()
         defer { if didAccess { projectDirectory.stopAccessingSecurityScopedResource() } }
         do {
@@ -81,10 +85,10 @@ final class DroneWorkflowCoordinator {
 
     func openDaVinciResolve() {
         guard let url = DroneToolPaths.resolveDaVinciResolve(configuredPath: config.resolveAppPath) else {
-            previewError = "DaVinci Resolve was not found. Set its path in Settings → Drone."
+            resolveIsMissing = true
             return
         }
-        previewError = nil
+        resolveIsMissing = false
         NSWorkspace.shared.open(url)
     }
 
@@ -122,9 +126,6 @@ final class DroneWorkflowCoordinator {
                 projectDirectory: projectDirectory,
                 config: config
             )
-            scanMessage = uncompressedExports.isEmpty
-                ? "All exports already have compressed copies."
-                : "\(uncompressedExports.count) file\(uncompressedExports.count == 1 ? "" : "s") need compression."
             previewError = nil
         } catch {
             previewError = error.localizedDescription
@@ -150,7 +151,21 @@ final class DroneWorkflowCoordinator {
 
     func continueFromPresetPicker() {
         guard !selectedPreset.isEmpty else { return }
+        AppSettings.droneLastHandBrakePreset = selectedPreset
         phase = .compress
+        startCompression()
+    }
+
+    /// A clean run moves on to Merge dates; a cancelled one returns to the preset. With failures the
+    /// compress step stays open, so they are seen before going on.
+    private func compressionFinished() {
+        guard phase == .compress, let progress = compressionSession.progress else { return }
+        if progress.wasCancelled {
+            refreshExportScan()
+            phase = .pickPreset
+        } else if compressionSession.failures.isEmpty {
+            continueFromCompression()
+        }
     }
 
     func startCompression() {
@@ -206,10 +221,20 @@ final class DroneWorkflowCoordinator {
         case .compress:
             phase = .pickPreset
         case .finalize:
-            phase = compressionSession.progress == nil ? .scanExport : .compress
+            phase = .scanExport
+            refreshExportScan()
         case .done:
             break
         }
+    }
+
+    /// A step row in the sidebar: back to an earlier phase, under the same rules as `goBack()`.
+    func goBack(toPhase index: Int) {
+        guard canGoBack, let target = DroneWorkflowPhase(rawValue: index), target.rawValue < phase.rawValue else {
+            return
+        }
+        phase = target
+        if target == .scanExport { refreshExportScan() }
     }
 
     var canGoBack: Bool {
@@ -233,7 +258,7 @@ final class DroneWorkflowCoordinator {
         projectDirectory = nil
         projectDirectoryPath = nil
         previewError = nil
-        scanMessage = nil
+        resolveIsMissing = false
         config = .default
     }
 }

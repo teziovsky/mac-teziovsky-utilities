@@ -7,12 +7,9 @@ struct MediaGridView: View {
     @FocusState private var isGridFocused: Bool
 
     private let cellSpacing: CGFloat = 2
-    private let gridEdgeInset: CGFloat = 8
 
     var body: some View {
         gridContent
-            .padding(.horizontal, gridEdgeInset)
-            .padding(.top, gridEdgeInset)
             .onChange(of: appState.selectedAlbum?.id) { _, _ in
                 isGridFocused = false
             }
@@ -30,17 +27,11 @@ struct MediaGridView: View {
             ProgressView("Loading media…")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = appState.mediaError {
-            ContentUnavailableView(
-                "Could Not Load Media",
-                systemImage: "exclamationmark.triangle",
-                description: Text(error)
+            EmptyScreen(
+                .warning, color: Palette.orange, title: "Could not load the album", message: error
             )
         } else if appState.mediaItems.isEmpty {
-            ContentUnavailableView(
-                "No Media",
-                systemImage: "photo",
-                description: Text("This album has no photos or videos.")
-            )
+            EmptyScreen(.photo, title: "No media", message: "This album has no photos or videos.")
         } else if let album = appState.selectedAlbum {
             // Bound here, not force-unwrapped: when an album closes, SwiftUI can re-evaluate
             // this content before the parent removes the grid, while `selectedAlbum` is nil.
@@ -154,7 +145,7 @@ private struct MediaThumbnailCell: View {
         }
         .overlay {
             Rectangle()
-                .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 3)
+                .strokeBorder(isSelected ? Palette.fill : .clear, lineWidth: 3)
         }
         .contentShape(Rectangle())
         .help(tooltip)
@@ -174,23 +165,27 @@ private struct MediaThumbnailCell: View {
 
     private var tooltip: String {
         guard let date = item.creationDate else { return item.filename }
-        return "\(item.filename) · \(date.formatted(date: .abbreviated, time: .shortened))"
+        return "\(item.filename), \(AppDateText.dateTime(date))"
     }
 
     /// Shown on placeholders too, so videos are recognisable before thumbnails load.
     private var videoBadge: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "play.fill")
-                .font(.system(size: 8, weight: .bold))
+        Group {
             if let duration = item.durationText {
                 Text(duration)
-                    .font(.caption2.monospacedDigit().weight(.semibold))
+                    .monospacedDigit()
+            } else {
+                Image(systemName: "play.fill")
+                    .font(.system(size: 8, weight: .bold))
+                    .frame(height: 15)
             }
         }
+        .font(.system(size: 11, weight: .semibold))
         .foregroundStyle(.white)
-        .padding(.horizontal, 5)
-        .padding(.vertical, 2)
-        .background(.black.opacity(0.55), in: Capsule())
+        .frame(minHeight: 15)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 1)
+        .background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: 8))
         .padding(5)
         .allowsHitTesting(false)
     }
@@ -290,7 +285,7 @@ private struct SmoothMediaGrid: View, Animatable {
     }
 
     private var cellSize: CGFloat {
-        let available = max(availableWidth - spacing * 2, 1)
+        let available = max(availableWidth, 1)
         return (available - spacing * (clampedColumnCount - 1)) / clampedColumnCount
     }
 
@@ -331,7 +326,6 @@ private struct SmoothMediaGrid: View, Animatable {
                 }
             }
         }
-        .padding(spacing)
     }
 
     private func itemsInRow(_ row: Int) -> [MediaItem] {

@@ -45,6 +45,7 @@ final class AppState {
     var omittedFromOrganizeAlbumIDs: Set<String> = AppSettings.omittedFromOrganizeAlbumIDs
     var mediaGridColumnCount = AppSettings.mediaGridColumnCount
     var columnVisibility: NavigationSplitViewVisibility = .all
+    private(set) var homeStatus = HomeStatusReport()
 
     var selectableAlbums: [PhotoAlbum] {
         photosService.albums.filter { !omittedFromOrganizeAlbumIDs.contains($0.id) }
@@ -74,6 +75,11 @@ final class AppState {
     /// Proceeds without granting Photos access (drone and local-media modes do not need it).
     func continueWithoutPhotosAccess() {
         hasDismissedPermissionsOnboarding = true
+    }
+
+    /// Re-reads what the home screen's Status group shows.
+    func refreshHomeStatus() {
+        homeStatus = .current(photos: photosService.authorizationState)
     }
 
     // MARK: - Routing
@@ -387,6 +393,8 @@ extension AppState {
     /// Opens the Move to External Drive source folder in Organize Local Media. No-op without a source.
     func openSourceInLocalMedia() {
         guard let source = externalDriveService.sourceURL else { return }
+        if let busy = busyReason() { return showNotice(busy) }
+        leaveCurrentMode()
         route = .localPhotos
         localPhotosService.scan(directory: source)
     }

@@ -21,8 +21,8 @@ enum ExternalDriveText {
     static func outcome(_ outcome: ExternalDriveUnitOutcome, destinationName: String) -> String? {
         switch outcome {
         case .moved, .trashedOriginal: return nil
-        case .alreadyOnDestination: return "Already on \(destinationName) — left in place"
-        case .cancelled: return "Cancelled — nothing changed"
+        case .alreadyOnDestination: return "Already on \(destinationName), left in place"
+        case .cancelled: return "Cancelled, nothing changed"
         case let .failed(message), let .verifiedButNotTrashed(message): return message
         case let .differentFileOnDestination(message):
             return "A different file with this name is on \(destinationName): \(message)"
@@ -43,24 +43,16 @@ enum ExternalDriveText {
         return failures + skipped
     }
 
-    /// "240 ready · 5 need organizing · 3 already on MEDIA · 1 not media", zero parts left out.
-    /// Problem files are listed in their own section, not here.
-    static func reviewSummary(_ review: ExternalDriveReview, destinationName: String) -> String {
-        let parts: [(Int, String)] = [
-            (review.entries(in: .ready).count, "ready"),
-            (review.entries(in: .needsOrganizing).count, "need organizing"),
-            (review.entries(in: .alreadyOnDestination).count, "already on \(destinationName)"),
-            (review.entries(in: .notMedia).count, "not media")
-        ]
-        let shown = parts.filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
-        if shown.isEmpty {
-            return review.entries.isEmpty ? "No files in the source folder" : "Nothing to move"
-        }
-        return shown.joined(separator: " · ")
-    }
-
-    static func sizeLine(toMove: String, free: String, destinationName: String) -> String {
-        "\(toMove) to move · \(free) free on \(destinationName)"
+    /// "846 of 931 files are ready. 41.2 GB to move, 1.32 TB free on MEDIA."
+    static func reviewSubtitle(
+        _ review: ExternalDriveReview, toMove: String, free: String?, destinationName: String
+    ) -> String {
+        let (ready, total) = (review.entries(in: .ready).count, review.entries.count)
+        guard total > 0 else { return "There are no files in the source folder." }
+        guard ready > 0 else { return "Nothing is ready to move." }
+        let count = "\(AppText.number(ready)) of \(AppText.number(total)) files \(ready == 1 ? "is" : "are") ready."
+        let space = free.map { ", \($0) free on \(destinationName)" } ?? ""
+        return "\(count) \(toMove) to move\(space)."
     }
 
     static func headline(_ summary: ExternalDriveRunSummary, destinationName: String) -> String {
@@ -69,6 +61,22 @@ enum ExternalDriveText {
         case .move: return "Moved \(done) of \(total) to \(destinationName)"
         case .trashExisting: return "Moved \(done) of \(total) originals to the Trash"
         }
+    }
+
+    /// What the summary says under its headline.
+    static func summarySubtitle(_ summary: ExternalDriveRunSummary) -> String {
+        if let reason = summary.stoppedReason { return reason }
+        let attention = summary.needAttentionCount
+        if summary.wasCancelled {
+            return "Cancelled. Files already moved stay moved, the rest stayed where they were."
+        }
+        if attention == 1 { return "One file needs attention. Its original stays where it was." }
+        if attention > 1 {
+            return "\(AppText.number(attention)) files need attention. Their originals stay where they were."
+        }
+        return summary.kind == .move
+            ? "Every copy was checked and every original is in the Trash."
+            : "Every original had an identical copy on the drive."
     }
 
     /// The one notification a run posts when it ends.
@@ -87,13 +95,14 @@ enum ExternalDriveText {
         return body
     }
 
-    /// "File 37 of 240 · 1 GB of 9 GB · about 4 min left"; the estimate only once there is one.
-    static func movingLine(_ progress: ExternalDriveProgress, done: String, total: String, remaining: String?)
-        -> String {
-        let file = min(progress.unitIndex + 1, progress.unitCount)
-        let line = "File \(file) of \(progress.unitCount) · \(done) of \(total)"
-        guard let remaining else { return line }
-        return "\(line) · about \(remaining) left"
+    static func movingTitle(_ progress: ExternalDriveProgress) -> String {
+        "File \(AppText.number(min(progress.unitIndex + 1, progress.unitCount))) "
+            + "of \(AppText.number(progress.unitCount))"
+    }
+
+    /// "about 14 min left"
+    static func remaining(_ interval: TimeInterval) -> String {
+        OrganizeETA.text(forRemaining: interval)
     }
 
     /// The outcome as written in the log, after the file's path.
@@ -134,16 +143,5 @@ enum ExternalDriveText {
         return "\(message)\n\(path) → \(destinationName)/\(path)"
     }
 
-    static func byteCount(_ bytes: Int64) -> String {
-        ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
-    }
-
-    /// "4 min, 20 sec"-style, at most two units.
-    static func duration(_ interval: TimeInterval) -> String? {
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .abbreviated
-        formatter.maximumUnitCount = 2
-        formatter.allowedUnits = [.hour, .minute, .second]
-        return formatter.string(from: max(1, interval.rounded()))
-    }
+    static func byteCount(_ bytes: Int64) -> String { AppText.size(bytes) }
 }

@@ -102,8 +102,8 @@ final class AppCommandDecisionTests: XCTestCase {
         let state = makeState()
         state.route = .drone
         let photosOnly: [AppCommand] = [
-            .toggleSidebar, .toggleThumbnails, .organize, .quickLook, .largerThumbnails,
-            .smallerThumbnails, .selectAlbum(0), .nextAlbum, .previousAlbum
+            .toggleThumbnails, .organize, .quickLook, .largerThumbnails, .smallerThumbnails,
+            .selectAlbum(0), .nextAlbum, .previousAlbum
         ]
         for command in photosOnly {
             assertNotice(state.decision(for: command), contains: "Export iCloud Photos")

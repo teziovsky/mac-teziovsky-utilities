@@ -9,14 +9,13 @@ struct TeziovskyUtilitiesApp: App {
         WindowGroup {
             RootView()
                 .environment(appState)
-                // 588 plus the 52 pt toolbar lets the window go down to 640 pt; the home screen
-                // still fits without scrolling.
-                .frame(minWidth: 800, minHeight: 588)
                 .task {
                     await appState.bootstrap()
                 }
         }
-        .windowStyle(.automatic)
+        // The welcome window is as small as its content; the main one has no upper limit.
+        .windowResizability(.contentSize)
+        .defaultSize(width: 900, height: 640)
         .commands {
             TeziovskyUtilitiesCommands(appState: appState)
         }
@@ -25,6 +24,8 @@ struct TeziovskyUtilitiesApp: App {
             SettingsView()
                 .environment(appState)
         }
+        .windowResizability(.contentMinSize)
+        .defaultSize(width: 900, height: 740)
     }
 }
 

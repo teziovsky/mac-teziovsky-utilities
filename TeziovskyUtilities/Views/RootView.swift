@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Top-level view. Shows the launch permissions explainer first (when Photos access is
-/// undetermined), then routes between the home screen and the organizing modes.
+/// The main window: the launch permissions explainer first (while Photos access is undetermined),
+/// then a sidebar of workflows beside the open one.
 struct RootView: View {
     @Environment(AppState.self) private var appState
 
@@ -10,76 +10,105 @@ struct RootView: View {
         Group {
             if appState.showsPermissionsOnboarding {
                 PermissionsOnboardingView()
+                    .toolbar(removing: .title)
             } else {
-                switch appState.route {
-                case .home:
-                    HomeView()
-                case .photos:
-                    PhotosModeView()
-                case .drone:
-                    DroneModeView(workflow: appState.droneWorkflow)
-                case .localPhotos:
-                    LocalPhotosModeView(service: appState.localPhotosService)
-                case .externalDrive:
-                    ExternalDriveModeView(service: appState.externalDriveService)
-                }
+                MainWindowView()
             }
         }
+        .tint(Palette.fill)
+        .foregroundStyle(Palette.text)
+        .containerBackground(Palette.window, for: .window)
         .background {
-            MainWindowAccessor { appState.mainWindow = $0 }
+            WindowAccessor { appState.mainWindow = $0 }
             if !appState.showsPermissionsOnboarding {
                 MainWindowKeyboardShortcuts()
             }
         }
-        .overlay(alignment: .bottom) {
-            if let notice = appState.notice {
-                CommandNoticeBanner(message: notice.message) {
-                    appState.notice = nil
-                }
-                .id(notice.id)
-                .padding(.bottom, 20)
-                .padding(.horizontal, 24)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(.smooth(duration: 0.25), value: appState.route)
         .animation(.smooth(duration: 0.25), value: appState.showsPermissionsOnboarding)
+    }
+}
+
+private struct MainWindowView: View {
+    @Environment(AppState.self) private var appState
+
+    var body: some View {
+        @Bindable var appState = appState
+        NavigationSplitView(columnVisibility: $appState.columnVisibility) {
+            SidebarView()
+                .sidebarPanel(width: 232)
+        } detail: {
+            detail
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Palette.window, ignoresSafeAreaEdges: .all)
+                // The screens name themselves; the window keeps the title for the Window menu
+                // and Mission Control.
+                .navigationTitle(appState.route == .home ? AppBranding.appName : appState.route.title)
+                .toolbar(removing: .title)
+                .overlay(alignment: .top) { ToolbarScrim(height: appState.route == .home ? 56 : 68) }
+                .overlay(alignment: .bottom) { notice }
+        }
+        // 588 plus the 52-point toolbar: the window goes down to 900 × 640.
+        .frame(minWidth: 900, maxWidth: .infinity, minHeight: 588, maxHeight: .infinity)
         .animation(.smooth(duration: 0.2), value: appState.notice)
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch appState.route {
+        case .home: HomeView()
+        case .photos: PhotosScreen()
+        case .localPhotos: LocalMediaScreen(service: appState.localPhotosService)
+        case .externalDrive: ExternalDriveScreen(service: appState.externalDriveService)
+        case .drone: DroneScreen(workflow: appState.droneWorkflow)
+        }
+    }
+
+    @ViewBuilder
+    private var notice: some View {
+        if let notice = appState.notice {
+            NoticeBanner(message: notice.message) {
+                appState.notice = nil
+            }
+            .id(notice.id)
+            .padding(.bottom, 20)
+            .padding(.horizontal, 24)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
     }
 }
 
 /// Explains why a shortcut or button could not run right now. Click to dismiss; it also
 /// fades out on its own.
-private struct CommandNoticeBanner: View {
+private struct NoticeBanner: View {
     let message: String
     let dismiss: () -> Void
 
     var body: some View {
         Button(action: dismiss) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "hand.raised.fill")
-                    .foregroundStyle(.orange)
+            HStack(spacing: 10) {
+                RowIcon(.warning, color: Palette.orange)
                 Text(message)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .font(.callout)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 11)
-            .frame(maxWidth: 560)
-            .liquidGlassCard(cornerRadius: 14)
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .font(.system(size: 13))
+            .foregroundStyle(Palette.text)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 12)
+            .contentShape(RoundedRectangle(cornerRadius: 20))
         }
         .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 20))
+        .frame(maxWidth: 460)
         .help("Dismiss")
         .accessibilityLabel(message)
         .accessibilityHint("Dismisses the message")
     }
 }
 
-/// Reports the `NSWindow` hosting the SwiftUI hierarchy, so commands can tell the main
-/// window apart from sheets, panels and Settings.
-private struct MainWindowAccessor: NSViewRepresentable {
+/// Reports the `NSWindow` hosting the SwiftUI hierarchy: commands tell the main window apart
+/// from sheets, panels and Settings, and Settings picks its toolbar style.
+struct WindowAccessor: NSViewRepresentable {
     let onWindow: (NSWindow?) -> Void
 
     func makeNSView(context: Context) -> WindowReportingView {

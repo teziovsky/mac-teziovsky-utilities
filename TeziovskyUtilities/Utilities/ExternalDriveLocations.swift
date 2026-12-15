@@ -43,6 +43,23 @@ enum ExternalDriveFolderResolution: Equatable {
     /// A folder was chosen but its bookmark no longer resolves; carries the stored path.
     case unavailable(path: String)
     case resolved(URL)
+
+    /// How the screens call the folder.
+    var name: String {
+        switch self {
+        case let .resolved(url): url.lastPathComponent
+        case let .unavailable(path): URL(fileURLWithPath: path).lastPathComponent
+        case .notChosen: "the drive"
+        }
+    }
+
+    var path: String? {
+        switch self {
+        case let .resolved(url): url.path
+        case let .unavailable(path): path
+        case .notChosen: nil
+        }
+    }
 }
 
 extension AppSettings {

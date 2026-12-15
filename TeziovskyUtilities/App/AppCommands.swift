@@ -22,11 +22,14 @@ enum AppCommand: Equatable {
     case nextAlbum
     case previousAlbum
     case undoFinalizeStep
+    /// A sidebar row: Home or a workflow.
+    case openWorkflow(AppRoute)
+    /// A step row under the open workflow, by index.
+    case openStep(Int)
 
     /// Name used in "only available in …" banners.
     fileprivate var title: String {
         switch self {
-        case .toggleSidebar: return "The sidebar"
         case .toggleThumbnails: return "Thumbnail display"
         case .organize: return "Organize Album"
         case .quickLook: return "Quick Look"
@@ -38,8 +41,8 @@ enum AppCommand: Equatable {
 
     fileprivate var isPhotosOnly: Bool {
         switch self {
-        case .toggleSidebar, .toggleThumbnails, .organize, .quickLook, .largerThumbnails,
-             .smallerThumbnails, .selectAlbum, .nextAlbum, .previousAlbum:
+        case .toggleThumbnails, .organize, .quickLook, .largerThumbnails, .smallerThumbnails,
+             .selectAlbum, .nextAlbum, .previousAlbum:
             return true
         default:
             return false
@@ -72,10 +75,8 @@ extension AppState {
             return photosDecision(for: command)
         }
         switch command {
-        case .home:
-            return route == .home ? .perform : busyReason().map(CommandDecision.notice) ?? .perform
-        case .back, .escape:
-            return backDecision()
+        case .home, .openWorkflow, .openStep, .back, .escape:
+            return navigationDecision(for: command)
         case .openFolder:
             return openFolderDecision()
         case .refresh:
@@ -86,6 +87,19 @@ extension AppState {
             return undoDecision()
         default:
             return .perform
+        }
+    }
+
+    private func navigationDecision(for command: AppCommand) -> CommandDecision {
+        switch command {
+        case .openWorkflow(let route):
+            return openWorkflowDecision(route)
+        case .openStep(let index):
+            return openStepDecision(index)
+        case .back, .escape:
+            return backDecision()
+        default:
+            return route == .home ? .perform : busyReason().map(CommandDecision.notice) ?? .perform
         }
     }
 
@@ -124,7 +138,7 @@ extension AppState {
             if localPhotosService.workflowStep.previous != nil || localPhotosService.directory == nil {
                 return .perform
             }
-            return .notice("This is the first step. Press ⇧⌘H to leave — the scan results will be discarded.")
+            return .notice("This is the first step. Press ⇧⌘H to leave. The scan results will be discarded.")
         case .externalDrive:
             return .perform
         case .drone:
@@ -147,7 +161,7 @@ extension AppState {
             return .notice("Choose a workflow first.")
         case .photos:
             return .notice(
-                "Export iCloud Photos works on your Photos library — you choose the export folder "
+                "Export iCloud Photos works on your Photos library. You choose the export folder "
                     + "when you organize an album (⌘E)."
             )
         case .localPhotos, .drone, .externalDrive:
@@ -180,7 +194,7 @@ extension AppState {
             return .notice("Choose a workflow first.")
         case .photos:
             return AppSettings.resolveExportDirectory() == nil
-                ? .notice("There is no export folder yet — you choose it when you organize an album (⌘E).")
+                ? .notice("There is no export folder yet. You choose it when you organize an album (⌘E).")
                 : .perform
         case .localPhotos:
             return localPhotosService.directory == nil ? .notice("Choose a media folder first (⌘O).") : .perform
@@ -198,13 +212,11 @@ extension AppState {
         if let busy = busyReason() { return .notice(busy) }
         return droneWorkflow.canUndoFinalizeStep
             ? .perform
-            : .notice("There is nothing to undo — no finalize step has changed files yet.")
+            : .notice("There is nothing to undo. No finalize step has changed files yet.")
     }
 
     private func photosDecision(for command: AppCommand) -> CommandDecision {
         switch command {
-        case .toggleSidebar:
-            return .perform
         case .organize:
             return organizeDecision()
         case .quickLook:
@@ -250,7 +262,7 @@ extension AppState {
         guard let album = selectedAlbum else { return .notice("Select an album first.") }
         if !photosService.canAccessLibrary { return .notice("Allow access to Photos first.") }
         if isAlbumOmittedFromOrganize(album) {
-            return .notice("This album is omitted from Organize in Settings → Photos.")
+            return .notice("This album is hidden. Switch it on in Settings → Photos.")
         }
         if PhotosService.destinationAlbumTitle(forSourceAlbumNamed: album.name) == nil {
             return .notice("Set an album suffix in Settings → Photos first.")
@@ -323,23 +335,6 @@ extension AppState {
         return false
     }
 
-    var refreshTitle: String {
-        switch route {
-        case .localPhotos: return "Rescan Folder"
-        case .externalDrive: return "Check Again"
-        case .drone: return "Refresh Step"
-        default: return "Refresh Albums"
-        }
-    }
-
-    var openFolderTitle: String {
-        switch route {
-        case .drone: return "Open Project Folder…"
-        case .externalDrive: return "Choose Source Folder for This Session…"
-        default: return "Open Media Folder…"
-        }
-    }
-
     private func perform(_ command: AppCommand) {
         switch command {
         case .home:
@@ -354,12 +349,18 @@ extension AppState {
             revealCurrentFolder()
         case .undoFinalizeStep:
             droneWorkflow.undoLastFinalizeStep()
+        case .toggleSidebar:
+            toggleSidebarVisibility()
+        case .openWorkflow(let route):
+            openWorkflow(route)
+        case .openStep(let index):
+            openStep(index)
         default:
             performPhotosCommand(command)
         }
     }
 
-    private func leaveCurrentMode() {
+    func leaveCurrentMode() {
         switch route {
         case .drone: droneWorkflow.reset()
         case .localPhotos: localPhotosService.reset()
@@ -457,8 +458,6 @@ extension AppState {
 
     private func performPhotosCommand(_ command: AppCommand) {
         switch command {
-        case .toggleSidebar:
-            toggleSidebarVisibility()
         case .toggleThumbnails:
             toggleThumbnailDisplayMode()
         case .organize:

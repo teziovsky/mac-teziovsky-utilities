@@ -68,7 +68,7 @@ final class ExternalDriveClassifierTests: XCTestCase {
         )
         let entry = single(output("a.heic", conversion: item))
         XCTAssertEqual(entry.bucket, .needsOrganizing)
-        XCTAssertEqual(entry.reason, "Conversion pending: HEIC → highest-quality JPEG")
+        XCTAssertEqual(entry.reason, "Conversion pending: HEIC to JPEG")
     }
 
     func testRepairItemNeedsOrganizing() {
